@@ -1,0 +1,36 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pip:*)",
+      "Bash(findstr:*)",
+      "Bash(python -c:*)",
+      "Bash(mkdir:*)",
+      "Bash(dir:*)",
+      "Bash(npm --version:*)",
+      "Bash(npm install:*)",
+      "Bash(python app.py:*)",
+      "Bash(npm start)",
+      "Bash(timeout:*)",
+      "Bash(python:*)",
+      "Bash(chcp 65001)",
+      "Bash(set:*)",
+      "Bash(npm create:*)",
+      "Bash(npm run dev:*)",
+      "Bash(streamlit run:*)",
+      "Bash(echo:*)",
+      "Bash(tree:*)",
+      "Bash(test:*)",
+      "Bash(node --version:*)",
+      "Bash(npm run build:*)",
+      "Bash(git rm:*)",
+      "Bash(chmod:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git push:*)",
+      "Bash(cat:*)",
+      "Bash(pdflatex:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
