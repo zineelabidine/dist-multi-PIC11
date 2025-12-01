@@ -45,20 +45,6 @@ kaleido>=0.2.1
 # python-kaleido>=0.2.1
 
 # ======================================
-# UTILITAIRES
-# ======================================
-
-# Pour gestion de tableaux et données
-openpyxl>=3.0.0
-
-# Pour export PDF (optionnel)
-# reportlab>=3.6.0
-
-# ======================================
-# NOTES D'INSTALLATION
-# ======================================
-
-# Pour installer toutes les dépendances:
 # pip install -r requirements.txt
 
 # Pour installer sans les optionnelles:

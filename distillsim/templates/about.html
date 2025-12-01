@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <h1 class="mb-4 fw-bold text-primary fade-in">À Propos de DistillSim</h1>
+
+            <div class="card shadow-sm mb-4 slide-up delay-100">
+                <div class="card-body">
+                    <h3 class="card-title text-secondary mb-3">Notre Mission</h3>
+                    <p class="lead">
+                        Démocratiser la simulation des procédés chimiques en offrant un outil gratuit,
+                        open-source et accessible directement depuis le navigateur.
+                    </p>
+                    <p>
+                        DistillSim a été conçu pour aider les étudiants et les ingénieurs à visualiser
+                        et comprendre les phénomènes complexes de la distillation multicomposants.
+                    </p>
+                </div>
+            </div>
+
+            <h3 class="mt-5 mb-4 fw-bold text-primary slide-up delay-200">Technologies</h3>
+            <div class="row g-3 slide-up delay-300">
+                <div class="col-md-6">
+                    <div class="d-flex align-items-center p-3 bg-white rounded shadow-sm feature-card">
+                        <i class="fa-brands fa-python fa-2x text-primary me-3"></i>
+                        <div>
+                            <h6 class="mb-0 fw-bold">Python & Flask</h6>
+                            <small class="text-muted">Backend robuste</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="d-flex align-items-center p-3 bg-white rounded shadow-sm feature-card">
+                        <i class="fa-solid fa-flask fa-2x text-info me-3"></i>
+                        <div>
+                            <h6 class="mb-0 fw-bold">Thermo Library</h6>
+                            <small class="text-muted">Propriétés chimiques</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="d-flex align-items-center p-3 bg-white rounded shadow-sm feature-card">
+                        <i class="fa-solid fa-chart-pie fa-2x text-danger me-3"></i>
+                        <div>
+                            <h6 class="mb-0 fw-bold">Plotly.js</h6>
+                            <small class="text-muted">Visualisation interactive</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="d-flex align-items-center p-3 bg-white rounded shadow-sm feature-card">
+                        <i class="fa-brands fa-bootstrap fa-2x text-purple me-3"></i>
+                        <div>
+                            <h6 class="mb-0 fw-bold">Bootstrap 5</h6>
+                            <small class="text-muted">Interface moderne</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-5 text-center slide-up delay-500">
+                <p class="text-muted">
+                    Projet réalisé dans le cadre du cours de <strong>Modélisation et Simulation des Procédés</strong>.
+                    <br>
+                    Université Mohammed V de Rabat.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

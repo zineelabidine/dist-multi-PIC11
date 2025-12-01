@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section text-center">
+    <div class="container">
+        <h1 class="hero-title fade-in">Simulateur de Distillation Avancé</h1>
+        <p class="hero-subtitle slide-up delay-100">Conception rapide et rigoureuse de colonnes de distillation
+            multicomposants.</p>
+        <div class="d-flex justify-content-center gap-3 slide-up delay-200">
+            <a href="{{ url_for('simulator') }}" class="btn btn-cyan btn-lg shadow-lg">
+                <i class="fa-solid fa-flask me-2"></i>Commencer la Simulation
+            </a>
+            <a href="{{ url_for('theory') }}" class="btn btn-outline-light btn-lg">
+                <i class="fa-solid fa-book me-2"></i>Théorie
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-4 slide-up delay-300">
+                <div class="feature-card text-center">
+                    <i class="fa-solid fa-database feature-icon"></i>
+                    <h4>Base de Données</h4>
+                    <p class="text-muted">Accès à plus de 13,000 composés chimiques avec propriétés thermodynamiques
+                        précises.</p>
+                </div>
+            </div>
+            <div class="col-md-4 slide-up delay-400">
+                <div class="feature-card text-center">
+                    <i class="fa-solid fa-calculator feature-icon"></i>
+                    <h4>Calculs Hybrides</h4>
+                    <p class="text-muted">Combinez la rapidité des méthodes Short-cut (Fenske-Underwood) et la précision
+                        du modèle MESH.</p>
+                </div>
+            </div>
+            <div class="col-md-4 slide-up delay-500">
+                <div class="feature-card text-center">
+                    <i class="fa-solid fa-chart-area feature-icon"></i>
+                    <h4>Visualisation</h4>
+                    <p class="text-muted">Analysez vos résultats avec des profils de température et de composition
+                        interactifs.</p>
+                    <div class="col-md-6 slide-up delay-300">
+                        <div class="card shadow-sm">
+                            <div class="card-body d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h5 class="mb-1">Mélange BTX</h5>
+                                    <p class="mb-0 text-muted small">Benzene / Toluene / o-Xylene</p>
+                                </div>
+                                <span class="badge bg-success rounded-pill">Idéal</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+</section>
+{% endblock %}

@@ -1,0 +1,294 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="simulator-container">
+    <!-- Sidebar Configuration -->
+    <div class="sidebar shadow-sm">
+        <h4 class="mb-4 text-primary fw-bold">Configuration</h4>
+
+        <form id="simulationForm">
+            <!-- Compounds Selection -->
+            <div class="mb-4">
+                <label class="form-label">Composés</label>
+                <div class="input-group mb-2">
+                    <input type="text" id="compoundSearch" class="form-control"
+                        placeholder="Rechercher (ex: Benzene)..." autocomplete="off">
+                    <button type="button" class="btn btn-primary" id="btnAddCompound">
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
+                </div>
+                <div id="searchResults" class="list-group position-absolute w-100 shadow"
+                    style="display:none; z-index: 1000; max-height: 200px; overflow-y: auto;"></div>
+
+                <div id="selectedCompounds" class="mt-3"></div>
+                <button type="button" class="btn btn-sm btn-outline-secondary mt-2 w-100" id="btnLoadExample">
+                    Charger Exemple BTX
+                </button>
+            </div>
+
+            <hr>
+
+            <!-- Feed Conditions -->
+            <div class="mb-3">
+                <label class="form-label">Alimentation (F)</label>
+                <div class="input-group">
+                    <input type="number" class="form-control" name="feed_rate" id="feed_rate" value="100" required>
+                    <select class="form-select" name="unit_feed" id="unit_feed" style="max-width: 100px;">
+                        <option value="kmol/h">kmol/h</option>
+                        <option value="mol/s">mol/s</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">État Thermique (q)</label>
+                <input type="number" class="form-control" name="q" id="feed-q" value="1" min="0" max="1" step="0.01"
+                    required>
+                <div class="form-text">0 = Vapeur sat., 1 = Liquide sat.</div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Pression (P)</label>
+                <div class="input-group">
+                    <input type="number" class="form-control" name="pressure" id="pressure" value="1" step="0.1"
+                        required>
+                    <select class="form-select" name="unit_pressure" id="unit_pressure" style="max-width: 100px;">
+                        <option value="atm">atm</option>
+                        <option value="bar">bar</option>
+                        <option value="kPa">kPa</option>
+                    </select>
+                </div>
+            </div>
+
+            <hr>
+
+            <!-- Specifications -->
+            <div class="mb-3">
+                <label class="form-label">Spécifications (Récupération)</label>
+                <div class="row g-2">
+                    <div class="col-6">
+                        <label class="small text-muted">Clé Léger (LK)</label>
+                        <input type="number" class="form-control form-control-sm" name="recovery_lk" value="0.95"
+                            step="0.01" max="1">
+                    </div>
+                    <div class="col-6">
+                        <label class="small text-muted">Clé Lourd (HK)</label>
+                        <input type="number" class="form-control form-control-sm" name="recovery_hk" value="0.95"
+                            step="0.01" max="1">
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">Reflux (R / Rmin)</label>
+                <input type="number" class="form-control" name="r_factor" value="1.3" step="0.01" min="1.01">
+            </div>
+
+            <div class="form-check mb-4">
+                <input class="form-check-input" type="checkbox" name="run_mesh" id="run_mesh" checked>
+                <label class="form-check-label" for="run_mesh">
+                    Exécuter Simulation Rigoureuse (MESH)
+                </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2 fw-bold shadow-sm">
+                <i class="fa-solid fa-play me-2"></i>Lancer Simulation
+            </button>
+        </form>
+    </div>
+
+    <!-- Main Content Results -->
+    <div class="main-content">
+        <!-- Initial State -->
+        <div id="initialState" class="text-center py-5 text-muted">
+            <i class="fa-solid fa-flask fa-4x mb-3 text-secondary opacity-50"></i>
+            <h3>Prêt à simuler</h3>
+            <p>Configurez votre colonne et lancez le calcul.</p>
+        </div>
+
+        <!-- Results Area -->
+        <div id="resultsArea" style="display: none;">
+            <ul class="nav nav-tabs mb-4">
+                <li class="nav-item">
+                    <button class="nav-link active" id="summary-tab" data-bs-toggle="tab" data-bs-target="#summary"
+                        type="button">Résumé</button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" id="profiles-tab" data-bs-toggle="tab" data-bs-target="#profiles"
+                        type="button">Profils (MESH)</button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" id="export-tab" data-bs-toggle="tab" data-bs-target="#export"
+                        type="button">Export</button>
+                </li>
+            </ul>
+
+            <div class="tab-content">
+                <!-- Summary Tab -->
+                <div class="tab-pane fade show active" id="summary">
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            <div class="result-card text-center">
+                                <div class="result-header">Alimentation</div>
+                                <div class="stat-value" id="res_F">-</div>
+                                <div class="stat-label">kmol/h</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="result-card text-center">
+                                <div class="result-header">Distillat (D)</div>
+                                <div class="stat-value" id="res_D">-</div>
+                                <div class="stat-label">kmol/h</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="result-card text-center">
+                                <div class="result-header">Résidu (B)</div>
+                                <div class="stat-value" id="res_B">-</div>
+                                <div class="stat-label">kmol/h</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header bg-white fw-bold">Compositions</div>
+                        <div class="card-body p-0">
+                            <table class="table table-hover mb-0" id="compositionTable">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Composé</th>
+                                        <th>Alimentation (z)</th>
+                                        <th>Distillat (xD)</th>
+                                        <th>Résidu (xB)</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-white fw-bold">Détails Short-cut</div>
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col">
+                                    <small class="text-muted d-block">N min</small>
+                                    <strong id="val_N_min">-</strong>
+                                </div>
+                                <div class="col">
+                                    <small class="text-muted d-block">R min</small>
+                                    <strong id="val_R_min">-</strong>
+                                </div>
+                                <div class="col">
+                                    <small class="text-muted d-block">N théorique</small>
+                                    <strong id="val_N_theo">-</strong>
+                                </div>
+                                <div class="col">
+                                    <small class="text-muted d-block">N réel</small>
+                                    <strong id="val_N_real">-</strong>
+                                </div>
+                                <div class="col">
+                                    <small class="text-muted d-block">Plateau Alim.</small>
+                                    <strong id="val_Feed_Stage">-</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Energy Analysis Card (MESH) -->
+                    <div class="card shadow-sm mt-4" id="energyCard" style="display: none;">
+                        <div class="card-header bg-white fw-bold">Bilan Énergétique (MESH)</div>
+                        <div class="card-body">
+                            <div class="row text-center mb-3">
+                                <div class="col">
+                                    <small class="text-muted d-block">Condenseur (Qc)</small>
+                                    <strong id="val_Qc" class="text-primary">-</strong>
+                                    <small class="text-muted">kW</small>
+                                </div>
+                                <div class="col">
+                                    <small class="text-muted d-block">Bouilleur (Qr)</small>
+                                    <strong id="val_Qr" class="text-danger">-</strong>
+                                    <small class="text-muted">kW</small>
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="row text-center">
+                                <div class="col">
+                                    <small class="text-muted d-block">Plateau Alim. (Kirkbride)</small>
+                                    <strong id="val_Feed_Kirkbride" class="text-secondary">-</strong>
+                                </div>
+                                <div class="col">
+                                    <small class="text-muted d-block">Plateau Optimal (Composition)</small>
+                                    <strong id="val_Feed_Optimal" class="text-success">-</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profiles Tab -->
+                <div class="tab-pane fade" id="profiles">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <select class="form-select" id="graphSelector">
+                                        <option value="temp">Profil de Température</option>
+                                        <option value="comp_liq">Composition Liquide (x)</option>
+                                        <option value="comp_vap">Composition Vapeur (y)</option>
+                                        <option value="comp_dual">Compositions (Côte à Côte)</option>
+                                        <option value="comp_stacked">Compositions (Superposées)</option>
+                                        <option value="flows">Débits Molaires (L/V)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 text-end">
+                                    <button class="btn btn-primary" id="btnPlotGraph">
+                                        <i class="fa-solid fa-chart-line me-2"></i>Tracer
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="mainPlot" style="height: 600px;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Export Tab -->
+                <div class="tab-pane fade" id="export">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-primary text-white fw-bold">
+                            <i class="fa-solid fa-download me-2"></i>Exporter les Résultats
+                        </div>
+                        <div class="card-body">
+                            <p class="text-muted mb-4">Téléchargez les résultats de simulation dans différents formats
+                            </p>
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <button type="button" class="btn btn-success w-100 py-3" id="btnExportCSV">
+                                        <i class="fa-solid fa-file-csv fa-2x d-block mb-2"></i>
+                                        <strong>Exporter CSV</strong>
+                                        <small class="d-block text-white-50 mt-1">Données brutes</small>
+                                    </button>
+                                </div>
+                                <div class="col-md-4">
+                                    <button type="button" class="btn btn-primary w-100 py-3" id="btnExportExcel">
+                                        <i class="fa-solid fa-file-excel fa-2x d-block mb-2"></i>
+                                        <strong>Exporter Excel</strong>
+                                        <small class="d-block text-white-50 mt-1">Feuilles multiples</small>
+                                    </button>
+                                </div>
+                                <div class="col-md-4">
+                                    <button type="button" class="btn btn-danger w-100 py-3" id="btnExportPDF">
+                                        <i class="fa-solid fa-file-pdf fa-2x d-block mb-2"></i>
+                                        <strong>Générer PDF</strong>
+                                        <small class="d-block text-white-50 mt-1">Rapport complet</small>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

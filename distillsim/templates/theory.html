@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4 fw-bold text-primary">Théorie de la Distillation</h1>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h3 class="card-title text-secondary">Méthodes Courtes (Short-cut)</h3>
+                    <p>Ces méthodes permettent un pré-dimensionnement rapide de la colonne.</p>
+
+                    <h5 class="mt-4">1. Équation de Fenske</h5>
+                    <p>Détermine le nombre minimum de plateaux théoriques ($N_{min}$) à reflux total.</p>
+                    <div class="bg-light p-3 rounded text-center mb-3">
+                        $$N_{min} = \frac{\ln[(x_{LK}/x_{HK})_D \cdot (x_{HK}/x_{LK})_B]}{\ln(\alpha_{avg})}$$
+                    </div>
+
+                    <h5 class="mt-4">2. Méthode d'Underwood</h5>
+                    <p>Estime le taux de reflux minimum ($R_{min}$) pour une séparation donnée.</p>
+                    <div class="bg-light p-3 rounded text-center mb-3">
+                        $$\sum \frac{\alpha_i x_{i,D}}{\alpha_i - \theta} = R_{min} + 1$$
+                    </div>
+
+                    <h5 class="mt-4">3. Corrélation de Gilliland</h5>
+                    <p>Relie le nombre de plateaux théoriques ($N$) au reflux opératoire ($R$).</p>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h3 class="card-title text-secondary">Méthode Rigoureuse (MESH)</h3>
+                    <p>Pour une simulation précise, nous résolvons simultanément les équations MESH sur chaque plateau
+                        $j$.</p>
+
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item">
+                            <strong>M (Material Balance)</strong> : Bilan matière par composant
+                            <br>
+                            $L_{j-1}x_{i,j-1} + V_{j+1}y_{i,j+1} + F_jz_{i,j} - (L_j + U_j)x_{i,j} - (V_j + W_j)y_{i,j}
+                            = 0$
+                        </li>
+                        <li class="list-group-item">
+                            <strong>E (Equilibrium)</strong> : Équilibre liquide-vapeur
+                            <br>
+                            $y_{i,j} = K_{i,j} x_{i,j}$
+                        </li>
+                        <li class="list-group-item">
+                            <strong>S (Summation)</strong> : Somme des fractions molaires
+                            <br>
+                            $\sum x_{i,j} = 1$ et $\sum y_{i,j} = 1$
+                        </li>
+                        <li class="list-group-item">
+                            <strong>H (Heat/Enthalpy)</strong> : Bilan enthalpique
+                            <br>
+                            $L_{j-1}H^L_{j-1} + V_{j+1}H^V_{j+1} + F_jH^F_j - L_jH^L_j - V_jH^V_j + Q_j = 0$
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card bg-light border-0">
+                <div class="card-body">
+                    <h4>Ressources</h4>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-decoration-none">Documentation Thermo</a></li>
+                        <li><a href="#" class="text-decoration-none">Cours de Génie des Procédés</a></li>
+                        <li><a href="#" class="text-decoration-none">Perry's Chemical Engineers' Handbook</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- MathJax -->
+<script>
+    MathJax = {
+        tex: {
+            inlineMath: [['$', '$'], ['\\(', '\\)']],
+            displayMath: [['$$', '$$'], ['\\[', '\\]']]
+        },
+        svg: {
+            fontCache: 'global'
+        }
+    };
+</script>
+<script type="text/javascript" id="MathJax-script" async
+    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+    </script>
+{% endblock %}
