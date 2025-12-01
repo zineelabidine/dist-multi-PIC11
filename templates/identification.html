@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+
+    <title>Identification LK/HK</title>
+</head>
+<body>
+    <h1>Identification du composé léger et lourd</h1>
+
+    <p>Composés sélectionnés :</p>
+    <ul>
+        {% for comp in compounds %}
+            <li>{{ comp }}</li>
+        {% endfor %}
+    </ul>
+
+    <!-- Affichage automatique du LK et HK -->
+    <h3>Composé le plus volatil (LK) :</h3>
+    <p>{{ LK }}</p>
+
+    <h3>Composé le moins volatil (HK) :</h3>
+    <p>{{ HK }}</p>
+
+    <h3>Paramètres de distillation</h3>
+    <form method="POST" action="/resume">
+        {% for comp in compounds %}
+            <input type="hidden" name="compounds" value="{{ comp }}">
+        {% endfor %}
+        {% for x in z_F %}
+            <input type="hidden" name="z_F" value="{{ x }}">
+        {% endfor %}
+        <input type="hidden" name="F" value="{{ F }}">
+        <input type="hidden" name="P" value="{{ P }}">
+
+        % LK dans distillat: <input type="number" step="any" name="recovery_LK_D" value="0.95"><br>
+        % HK dans résidu: <input type="number" step="any" name="recovery_HK_B" value="0.95"><br>
+        Facteur Reflux: <input type="number" step="any" name="R_factor" value="1.3"><br>
+        Qualité alimentation q: <input type="number" step="any" name="q" value="1.0"><br>
+        Efficacité plateaux: <input type="number" step="any" name="efficiency" value="0.7"><br>
+
+        <button type="submit">Calculer dimensionnement complet</button>
+    </form>
+</body>
+</html>

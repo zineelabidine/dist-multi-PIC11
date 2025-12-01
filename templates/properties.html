@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+ 
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <title>Propriétés et K/α</title>
+</head>
+<body>
+    <h1>Propriétés des composés sélectionnés</h1>
+
+    <table border="1" cellpadding="5">
+        <tr>
+            <th>Composé</th>
+            <th>Température d'ébullition (K)</th>
+           
+        </tr>
+        {% for c in data.compound_info %}
+        <tr>
+            <td>{{ c.name }}</td>
+            <td>{{ c.Tb }}</td>
+            
+        </tr>
+        {% endfor %}
+    </table>
+
+    {% if data.K %}
+        <h2>K et volatilité relative α</h2>
+        <table border="1" cellpadding="5">
+            <tr>
+                <th>Composé</th>
+                <th>K</th>
+                <th>α</th>
+            </tr>
+            {% for i in range(data.compounds|length) %}
+            <tr>
+                <td>{{ data.compounds[i] }}</td>
+                <td>{{ data.K[i] | round(9) }}</td>
+                <td>{{ data.alpha[i] | round(4) }}</td>
+                
+
+            </tr>
+            {% endfor %}
+        </table>
+    {% endif %}
+
+    <h3>Continuer vers identification LK/HK</h3>
+    <form method="POST" action="/identification">
+        {% for i in range(data.compounds|length) %}
+            <input type="hidden" name="compounds" value="{{ data.compounds[i] }}">
+            <input type="hidden" name="z_F" value="{{ data.z_F[i] }}">
+        {% endfor %}
+        <input type="hidden" name="F" value="{{ data.F }}">
+        <input type="hidden" name="P" value="{{ data.P }}">
+        <button type="submit">Identification LK/HK et paramètres</button>
+    </form>
+</body>
+</html>
