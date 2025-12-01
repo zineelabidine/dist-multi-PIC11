@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Résultats distillation BTX</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #0f172a;
+        color: #e5e7eb;
+      }
+      .page {
+        max-width: 1100px;
+        margin: 24px auto 40px;
+        padding: 0 16px;
+      }
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 16px;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.35);
+        padding-bottom: 12px;
+        margin-bottom: 16px;
+      }
+      .title {
+        font-size: 1.9rem;
+        margin: 0;
+      }
+      .subtitle {
+        margin: 4px 0 0;
+        color: #9ca3af;
+      }
+      .badge {
+        background: rgba(59, 130, 246, 0.16);
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        color: #bfdbfe;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+        gap: 18px;
+        margin-top: 18px;
+      }
+      .card {
+        background: #020617;
+        border-radius: 14px;
+        padding: 14px 16px 16px;
+        border: 1px solid rgba(51, 65, 85, 0.9);
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.75);
+        margin-top: 18px;
+      }
+      h2 {
+        margin: 0 0 10px;
+        font-size: 1.2rem;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.92rem;
+      }
+      th, td {
+        padding: 6px 8px;
+        border-bottom: 1px solid rgba(55, 65, 81, 0.8);
+        vertical-align: top;
+      }
+      th {
+        text-align: left;
+        color: #9ca3af;
+        font-weight: 500;
+      }
+      td.value {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      td.raw {
+        text-align: left;
+        font-family: "Consolas", "Fira Code", monospace;
+        font-size: 0.86rem;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 4px;
+      }
+      .chip {
+        font-size: 0.8rem;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: rgba(30, 64, 175, 0.4);
+        border: 1px solid rgba(129, 140, 248, 0.6);
+      }
+      .images-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 16px;
+        margin-top: 22px;
+      }
+      .img-card h3 {
+        margin: 0 0 6px;
+        font-size: 1rem;
+      }
+      img {
+        width: 100%;
+        height: auto;
+        display: block;
+        border-radius: 10px;
+        border: 1px solid rgba(75, 85, 99, 0.8);
+        box-shadow: 0 10px 26px rgba(15, 23, 42, 0.9);
+      }
+      a.back {
+        display: inline-block;
+        margin-top: 20px;
+        text-decoration: none;
+        color: #38bdf8;
+        font-weight: 500;
+      }
+      a.back:hover {
+        text-decoration: underline;
+      }
+      @media (max-width: 800px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .header {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <div class="header">
+        <div>
+          <h1 class="title">Résultats de la distillation BTX</h1>
+          <p class="subtitle">
+            Synthèse des paramètres calculés par le modèle Python.
+          </p>
+        </div>
+        <div class="badge">
+          Simulation complétée ✔
+        </div>
+      </div>
+
+      <!-- Résumé principal -->
+      <div class="grid">
+        <div class="card">
+          <h2>Paramètres de conception</h2>
+          <table>
+            <tr>
+              <th>Débit distillat D (kmol/h)</th>
+              <td class="value">{{ results.get("D", 0) }}</td>
+            </tr>
+            <tr>
+              <th>Débit résidu B (kmol/h)</th>
+              <td class="value">{{ results.get("B", 0) }}</td>
+            </tr>
+            <tr>
+              <th>N_min (Fenske)</th>
+              <td class="value">{{ results.get("N_min", 0) }}</td>
+            </tr>
+            <tr>
+              <th>N théorique</th>
+              <td class="value">{{ results.get("N_theoretical", 0) }}</td>
+            </tr>
+            <tr>
+              <th>N réel</th>
+              <td class="value">{{ results.get("N_real", 0) }}</td>
+            </tr>
+            <tr>
+              <th>Reflux minimum R_min</th>
+              <td class="value">{{ results.get("R_min", 0) }}</td>
+            </tr>
+            <tr>
+              <th>Reflux opératoire R</th>
+              <td class="value">{{ results.get("R", 0) }}</td>
+            </tr>
+            <tr>
+              <th>Plateau d'alimentation</th>
+              <td class="value">{{ results.get("feed_stage", 0) }}</td>
+            </tr>
+            <tr>
+              <th>Besoins condenseur Q_cond (kW)</th>
+              <td class="value">{{ results.get("Q_condenser_kW", 0) }}</td>
+            </tr>
+            <tr>
+              <th>Besoins rebouilleur Q_reb (kW)</th>
+              <td class="value">{{ results.get("Q_reboiler_kW", 0) }}</td>
+            </tr>
+            <tr>
+              <th>Rapport Q_R / |Q_C|</th>
+              <td class="value">{{ results.get("Q_ratio_R_over_C", 0) }}</td>
+            </tr>
+            <tr>
+              <th>Consommation vapeur (t/h)</th>
+              <td class="value">{{ results.get("steam_consumption_t_h", 0) }}</td>
+            </tr>
+            <tr>
+              <th>Ratio vapeur/alimentation (kg_vapeur/kg_produit)</th>
+              <td class="value">{{ results.get("steam_to_feed_ratio", 0) }}</td>
+            </tr>
+           
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>Compositions principales</h2>
+          <p><strong>Distillat (x_D)</strong></p>
+          <div class="chips">
+            <span class="chip">x_D[0] = {{ results["x_D"][0] }}</span>
+            <span class="chip">x_D[1] = {{ results["x_D"][1] }}</span>
+            <span class="chip">x_D[2] = {{ results["x_D"][2] }}</span>
+          </div>
+
+          <p style="margin-top:14px;"><strong>Résidu (x_B)</strong></p>
+          <div class="chips">
+            <span class="chip">x_B[0] = {{ results["x_B"][0] }}</span>
+            <span class="chip">x_B[1] = {{ results["x_B"][1] }}</span>
+            <span class="chip">x_B[2] = {{ results["x_B"][2] }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tableau complet de tous les résultats -->
+      <div class="card">
+        <h2>Tous les résultats détaillés (dictionnaire complet)</h2>
+        <table>
+          <tr>
+            <th>Clé</th>
+            <th>Valeur</th>
+          </tr>
+          {% for key, value in results.items() %}
+          <tr>
+            <th>{{ key }}</th>
+            <td class="raw">{{ value }}</td>
+          </tr>
+          {% endfor %}
+        </table>
+      </div>
+
+      <!-- Graphiques -->
+      <div class="card">
+        <h2>Graphiques générés</h2>
+        <div class="images-grid">
+          <div class="img-card">
+            <h3>Bilan matière</h3>
+            <img src="{{ images['bilan'] }}" alt="Bilan matière">
+          </div>
+
+          <div class="img-card">
+            <h3>Résultats du dimensionnement simplifié</h3>
+            <img src="{{ images['shortcut'] }}" alt="Résultats shortcut">
+          </div>
+
+          <div class="img-card">
+            <h3>Profils de composition</h3>
+            <img src="{{ images['compo'] }}" alt="Profils de composition">
+          </div>
+
+          <div class="img-card">
+            <h3>Profil de température</h3>
+            <img src="{{ images['temp'] }}" alt="Profil de température">
+          </div>
+        </div>
+      </div>
+
+      <a class="back" href="/">⟵ Retour à la simulation</a>
+    </div>
+  </body>
+</html>

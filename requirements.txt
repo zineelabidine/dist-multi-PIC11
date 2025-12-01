@@ -69,3 +69,4 @@ openpyxl>=3.0.0
 
 # Pour environnement Jupyter (optionnel):
 # pip install jupyter notebook ipywidgets
+flask>=2.0.0

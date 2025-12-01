@@ -96,7 +96,9 @@ def exemple_btx_complet():
         R_factor=R_factor,
         q=q,
         efficiency=efficiency
+ 
     )
+
     
     # ========================================================================
     # 3. RÉSUMÉ DES RÉSULTATS
@@ -161,14 +163,15 @@ def exemple_btx_complet():
     visualizer.plot_material_balance(
         F, results['D'], results['B'],
         z_F, results['x_D'], results['x_B'],
-        save_path='btx_bilan_matiere.png'
+    save_path='static/btx_bilan_matiere.png'
+
     )
     
     # Résultats shortcut
     print("   Génération: résultats dimensionnement...")
     visualizer.plot_shortcut_results(
         results,
-        save_path='btx_shortcut_results.png'
+        save_path='static/btx_shortcut_results.png'
     )
     
     # Profils de composition (matplotlib)
@@ -176,7 +179,7 @@ def exemple_btx_complet():
     visualizer.plot_composition_profiles_matplotlib(
         stages, x_profiles, y_profiles,
         results['feed_stage'],
-        save_path='btx_composition_profiles.png'
+        save_path='static/btx_composition_profiles.png'
     )
     
     # Profils de composition (plotly interactif)
@@ -194,7 +197,7 @@ def exemple_btx_complet():
     visualizer.plot_temperature_profile(
         stages, temperatures,
         results['feed_stage'],
-        save_path='btx_temperature_profile.png'
+        save_path='static/btx_temperature_profile.png'
     )
     
     # ========================================================================
@@ -231,44 +234,59 @@ def exemple_btx_complet():
         B_i = results['B'] * results['x_B'][i]
         error_i = abs(F_i - D_i - B_i)
         print(f"   Erreur {name:10s}: {error_i:.2e} kmol/h")
-    
-    # ========================================================================
+        # ========================================================================
     # 7. ESTIMATION ÉNERGÉTIQUE
     # ========================================================================
     print("\n7. ESTIMATION ÉNERGÉTIQUE")
     print("=" * 80)
     
-    # Température moyenne de tête et fond
+    # Températures de tête et de fond
     T_top = temperatures[0]
     T_bottom = temperatures[-1]
     
-    # Enthalpies
+    # Enthalpies vapeur/liquide en tête et en fond
     H_V_top = thermo.mixture_enthalpy_vapor(T_top, results['x_D'])
     H_L_top = thermo.mixture_enthalpy_liquid(T_top, results['x_D'])
     H_V_bottom = thermo.mixture_enthalpy_vapor(T_bottom, results['x_B'])
     H_L_bottom = thermo.mixture_enthalpy_liquid(T_bottom, results['x_B'])
     
-    # Chaleur de condensation
+    # Chaleurs au condenseur et rebouilleur (kW)
     V = results['V']  # kmol/h
-    Q_condenser = V * (H_V_top - H_L_top) / 1000  # kW (approximation)
-    
-    # Chaleur de rebouillage
-    V_bottom = V  # Approximation CMO
-    Q_reboiler = V_bottom * (H_V_bottom - H_L_bottom) / 1000  # kW
+    Q_condenser = V * (H_V_top - H_L_top) / 1000.0
+    Q_reboiler  = V * (H_V_bottom - H_L_bottom) / 1000.0
     
     print(f"\nBesoins énergétiques (estimation):")
     print(f"   • Condenseur:  {abs(Q_condenser):.1f} kW (refroidissement)")
     print(f"   • Rebouilleur: {Q_reboiler:.1f} kW (chauffage)")
-    print(f"   • Rapport Q_R/Q_C: {Q_reboiler/abs(Q_condenser):.2f}")
     
-    # Consommation vapeur (vapeur à 3 bar ≈ 2100 kJ/kg)
-    latent_heat_steam = 2100  # kJ/kg
-    steam_consumption = Q_reboiler / latent_heat_steam * 3600  # kg/h
+    if Q_condenser != 0:
+        Q_ratio = Q_reboiler / abs(Q_condenser)
+    else:
+        Q_ratio = 0.0
+    print(f"   • Rapport Q_R/Q_C: {Q_ratio:.2f}")
+    
+    # Consommation de vapeur (vapeur à 3 bar ≈ 2100 kJ/kg)
+    latent_heat_steam = 2100.0  # kJ/kg
+    steam_consumption_kg_h = Q_reboiler / latent_heat_steam * 3600.0  # kg/h
     
     print(f"\nConsommation de vapeur (3 bar):")
-    print(f"   • {steam_consumption:.1f} kg/h")
-    print(f"   • Ratio vapeur/alimentation: {steam_consumption/(F*80):.2f} kg_vapeur/kg_produit")
+    print(f"   • {steam_consumption_kg_h:.1f} kg/h")
     
+    # Ratio vapeur/alimentation selon ta formule steam/(F*80)
+    if F != 0:
+        ratio_vapeur_alim = steam_consumption_kg_h / (F * 80.0)
+    else:
+        ratio_vapeur_alim = 0.0
+    
+    print(f"   • Ratio vapeur/alimentation: {ratio_vapeur_alim:.2f} kg_vapeur/kg_produit")
+    
+    # Enregistrement dans le dictionnaire de résultats pour Flask
+    results["Q_condenser_kW"]      = float(Q_condenser)
+    results["Q_reboiler_kW"]       = float(Q_reboiler)
+    results["Q_ratio_R_over_C"]    = float(Q_ratio)
+    results["steam_consumption_kg_h"] = float(steam_consumption_kg_h)
+    results["steam_consumption_t_h"]  = float(steam_consumption_kg_h / 1000.0)
+    results["steam_to_feed_ratio"] = float(ratio_vapeur_alim)
     # ========================================================================
     # 8. CONCLUSION
     # ========================================================================
@@ -289,6 +307,13 @@ def exemple_btx_complet():
     print("   → Optimisation des paramètres")
     
     return results, thermo, visualizer
+def run_btx_simulation():
+    """
+    Fonction appelée par Flask.
+    Elle lance l'exemple complet et renvoie uniquement le dictionnaire results.
+    """
+    results, thermo, visualizer = exemple_btx_complet()
+    return results
 
 def etude_parametrique_reflux():
     """
@@ -355,35 +380,6 @@ def etude_parametrique_reflux():
     print(f"   • R_min:             {R_min:.3f}")
     print(f"   • R optimal (est.):  {R_factors[idx_opt]*R_min:.3f}")
     print(f"   • N @ R_opt:         {N_values[idx_opt]:.1f} plateaux")
-
 if __name__ == "__main__":
-    """
-    Point d'entrée principal
-    """
-    print("\n" + "█" * 80)
-    print("█" + " " * 78 + "█")
-    print("█" + "MODÉLISATION ET SIMULATION DE DISTILLATION MULTICOMPOSANTS".center(78) + "█")
-    print("█" + "Cours: Modélisation et Simulation des Procédés - PIC".center(78) + "█")
-    print("█" + "Prof. BAKHER Zine Elabidine - UM6P".center(78) + "█")
-    print("█" + " " * 78 + "█")
-    print("█" * 80 + "\n")
-    
-    try:
-        # Exemple principal
-        results, thermo, visualizer = exemple_btx_complet()
-        
-        # Étude paramétrique
-        print("\n" + "─" * 80)
-        input("\nAppuyez sur Entrée pour lancer l'étude paramétrique du reflux...")
-        etude_parametrique_reflux()
-        
-        print("\n" + "█" * 80)
-        print("█" + "SIMULATION COMPLÉTÉE AVEC SUCCÈS".center(78) + "█")
-        print("█" * 80 + "\n")
-        
-    except KeyboardInterrupt:
-        print("\n\n⚠ Simulation interrompue par l'utilisateur")
-    except Exception as e:
-        print(f"\n\n✗ Erreur lors de la simulation: {e}")
-        import traceback
-        traceback.print_exc()
+    # Lancer la simulation en mode console
+    run_btx_simulation()
