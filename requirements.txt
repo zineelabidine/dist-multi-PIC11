@@ -1,71 +1,8 @@
-# =============================================================================
-# REQUIREMENTS.TXT - Distillation Multicomposants
-# =============================================================================
-# Cours: Modélisation et Simulation des Procédés - PIC
-# Prof. BAKHER Zine Elabidine - Uh1
-# =============================================================================
-
-# ===========================
-# BIBLIOTHÈQUES ESSENTIELLES
-# ===========================
-
-# Calcul scientifique
 numpy>=1.20.0
+matplotlib>=3.4.0
 scipy>=1.7.0
 pandas>=1.3.0
-
-# Visualisation
-matplotlib>=3.4.0
-seaborn>=0.11.0
-
-# ======================================
-# BIBLIOTHÈQUES THERMODYNAMIQUES
-# ======================================
-
-# Principale bibliothèque pour propriétés thermodynamiques
-thermo>=0.2.20
-
-# Base de données de propriétés physiques
-chemicals>=1.1.4
-
-# Bibliothèque haute précision pour fluides
-CoolProp>=6.4.1
-
-# ======================================
-# VISUALISATION INTERACTIVE (PLOTLY)
-# ======================================
-
-# Graphiques interactifs style D3.js
-plotly>=5.14.0
-
-# Export images statiques depuis Plotly
-kaleido>=0.2.1
-
-# Alternative pour export (optionnel)
-# python-kaleido>=0.2.1
-
-# ======================================
-# UTILITAIRES
-# ======================================
-
-# Pour gestion de tableaux et données
-openpyxl>=3.0.0
-
-# Pour export PDF (optionnel)
-# reportlab>=3.6.0
-
-# ======================================
-# NOTES D'INSTALLATION
-# ======================================
-
-# Pour installer toutes les dépendances:
-# pip install -r requirements.txt
-
-# Pour installer sans les optionnelles:
-# pip install numpy scipy pandas matplotlib thermo chemicals CoolProp plotly
-
-# Si problème avec kaleido, installer manuellement:
-# pip install kaleido --no-cache-dir
-
-# Pour environnement Jupyter (optionnel):
-# pip install jupyter notebook ipywidgets
+thermo>=0.2.0
+plotly>=5.0.0
+streamlit>=1.10.0
+fpdf2>=2.5.0

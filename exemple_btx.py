@@ -3,8 +3,6 @@ Exemple Complet: Distillation du système BTX
 ==============================================
 Séparation d'un mélange Benzène-Toluène-Xylène
 
-Auteur: Prof. BAKHER Zine Elabidine
-Cours: Modélisation et Simulation des Procédés - PIC
 """
 
 import numpy as np
@@ -66,19 +64,14 @@ def exemple_btx_complet():
     T_avg = np.mean([comp.Tb for comp in compounds])
     thermo.print_properties(T_avg, P)
     
-    # ========================================================================
-    # 2. DIMENSIONNEMENT PAR MÉTHODES SIMPLIFIÉES
-    # ========================================================================
-    print("\n2. DIMENSIONNEMENT PAR MÉTHODES SIMPLIFIÉES")
-    print("=" * 80)
-    
     # Créer l'objet de dimensionnement
-    shortcut = ShortcutDistillation(thermo, F, z_F, P)
+    shortcut = ShortcutDistillation(thermo, F, z_F, P, light_key='benzene', heavy_key='toluene')
     
     # Spécifications de séparation
     recovery_LK_D = 0.95  # 95% du benzène dans distillat
     recovery_HK_B = 0.95  # 95% du toluène dans résidu
     R_factor = 1.3  # R = 1.3 × R_min
+    
     q = 1.0  # Alimentation liquide saturée
     efficiency = 0.70  # Efficacité des plateaux 70%
     
@@ -158,44 +151,49 @@ def exemple_btx_complet():
     
     # Bilans matières
     print("   Génération: bilans matières...")
-    visualizer.plot_material_balance(
+    fig = visualizer.plot_material_balance(
         F, results['D'], results['B'],
-        z_F, results['x_D'], results['x_B'],
-        save_path='btx_bilan_matiere.png'
+        z_F, results['x_D'], results['x_B']
     )
+    fig.savefig('btx_bilan_matiere.png', dpi=300, bbox_inches='tight')
+    print("   ✓ Graphique sauvegardé: btx_bilan_matiere.png")
     
     # Résultats shortcut
     print("   Génération: résultats dimensionnement...")
-    visualizer.plot_shortcut_results(
-        results,
-        save_path='btx_shortcut_results.png'
-    )
+    fig = visualizer.plot_shortcut_results(results)
+    fig.savefig('btx_shortcut_results.png', dpi=300, bbox_inches='tight')
+    print("   ✓ Graphique sauvegardé: btx_shortcut_results.png")
     
     # Profils de composition (matplotlib)
     print("   Génération: profils de composition (matplotlib)...")
-    visualizer.plot_composition_profiles_matplotlib(
+    fig = visualizer.plot_composition_profiles_matplotlib(
         stages, x_profiles, y_profiles,
-        results['feed_stage'],
-        save_path='btx_composition_profiles.png'
+        results['feed_stage']
     )
+    fig.savefig('btx_composition_profiles.png', dpi=300, bbox_inches='tight')
+    print("   ✓ Graphique sauvegardé: btx_composition_profiles.png")
     
     # Profils de composition (plotly interactif)
     print("   Génération: profils de composition (plotly interactif)...")
     try:
-        visualizer.plot_composition_profiles_plotly(
+        fig = visualizer.plot_composition_profiles_plotly(
             stages, x_profiles, y_profiles,
             results['feed_stage']
         )
+        if fig:
+            fig.write_html('composition_profiles_interactive.html')
+            print("   ✓ Graphique interactif sauvegardé: composition_profiles_interactive.html")
     except Exception as e:
         print(f"   ⚠ Visualisation Plotly non disponible: {e}")
     
     # Profil de température
     print("   Génération: profil de température...")
-    visualizer.plot_temperature_profile(
+    fig = visualizer.plot_temperature_profile(
         stages, temperatures,
-        results['feed_stage'],
-        save_path='btx_temperature_profile.png'
+        results['feed_stage']
     )
+    fig.savefig('btx_temperature_profile.png', dpi=300, bbox_inches='tight')
+    print("   ✓ Graphique sauvegardé: btx_temperature_profile.png")
     
     # ========================================================================
     # 6. ANALYSE DES RÉSULTATS
@@ -307,7 +305,7 @@ def etude_parametrique_reflux():
     z_F = np.array([0.333, 0.333, 0.334])
     P = 101325
     
-    shortcut = ShortcutDistillation(thermo, F, z_F, P)
+    shortcut = ShortcutDistillation(thermo, F, z_F, P, light_key='benzene', heavy_key='toluene')
     D, B, x_D, x_B = shortcut.material_balance()
     N_min, alpha_avg = shortcut.fenske_equation()
     R_min, theta = shortcut.underwood_method()

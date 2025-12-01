@@ -1,237 +1,192 @@
 """
 Distillation de Mélanges Multicomposants
 ==========================================
-Modélisation et simulation complète avec méthodes simplifiées et rigoureuses
-
-Auteur: Prof. BAKHER Zine Elabidine
-Cours: Modélisation et Simulation des Procédés - PIC
-Université uh1
+Modélisation et simulation complète avec méthodes simplifiées et rigoureuses.
+Ce module fournit les classes nécessaires pour simuler une colonne de distillation
+pour des mélanges multicomposants idéaux et non-idéaux.
 """
 
 import numpy as np
 import matplotlib.pyplot as plt
-from scipy.optimize import fsolve, brentq, minimize
-from scipy.linalg import solve_banded
+from scipy.optimize import fsolve, brentq
 from thermo.chemical import Chemical
-from thermo import ChemicalConstantsPackage, PRMIX, CEOSLiquid, CEOSGas
 import warnings
-warnings.filterwarnings('ignore')
+from typing import List, Tuple, Dict, Optional, Union, Any
 
-# Pour visualisations interactives
-try:
-    import plotly.graph_objects as go
-    from plotly.subplots import make_subplots
-    import plotly.express as px
-    PLOTLY_AVAILABLE = True
-except ImportError:
-    PLOTLY_AVAILABLE = False
-    print("⚠ Plotly non disponible. Installation: pip install plotly")
-    print("  Les visualisations interactives ne seront pas disponibles.")
+# Suppression des avertissements non critiques
+warnings.filterwarnings('ignore')
 
 class Compound:
     """
-    Représente un composé chimique avec ses propriétés thermodynamiques
+    Représente un composé chimique avec ses propriétés thermodynamiques.
+    Utilise la librairie 'thermo' pour récupérer les données physiques.
     """
     
-    def __init__(self, name):
+    def __init__(self, name: str):
         """
-        Initialise le composé depuis la base de données thermo
+        Initialise le composé depuis la base de données thermo.
         
-        Parameters:
-        -----------
-        name : str
-            Nom du composé (ex: 'benzene', 'toluene', 'xylene')
+        Args:
+            name (str): Nom du composé (ex: 'benzene', 'toluene', 'xylene').
+            
+        Raises:
+            ValueError: Si le composé n'est pas trouvé dans la base de données.
         """
         self.name = name
         try:
             self.chem = Chemical(name)
             
             # Propriétés critiques
-            self.Tc = self.chem.Tc  # Température critique (K)
-            self.Pc = self.chem.Pc  # Pression critique (Pa)
-            self.omega = self.chem.omega  # Facteur acentrique
+            self.Tc: float = self.chem.Tc  # Température critique (K)
+            self.Pc: float = self.chem.Pc  # Pression critique (Pa)
+            self.omega: float = self.chem.omega  # Facteur acentrique
             
             # Propriétés normales
-            self.Tb = self.chem.Tb  # Température d'ébullition normale (K)
-            self.MW = self.chem.MW  # Masse molaire (g/mol)
+            self.Tb: float = self.chem.Tb  # Température d'ébullition normale (K)
+            self.MW: float = self.chem.MW  # Masse molaire (g/mol)
             
             # Pour l'enthalpie
-            self.Hfus = self.chem.Hfusm if self.chem.Hfusm else 0  # Enthalpie de fusion
+            self.Hfus: float = self.chem.Hfusm if self.chem.Hfusm else 0.0  # Enthalpie de fusion
             
         except Exception as e:
             raise ValueError(f"Impossible de charger le composé '{name}': {e}")
     
-    def vapor_pressure(self, T):
+    def vapor_pressure(self, T: float) -> float:
         """
-        Calcule la pression de vapeur saturante à la température T
+        Calcule la pression de vapeur saturante à la température T.
         
-        Parameters:
-        -----------
-        T : float
-            Température (K)
+        Args:
+            T (float): Température (K).
         
         Returns:
-        --------
-        Psat : float
-            Pression de vapeur saturante (Pa)
+            float: Pression de vapeur saturante (Pa). Retourne 1e-10 si non disponible pour éviter div/0.
         """
         self.chem.T = T
         Psat = self.chem.Psat
-        return Psat if Psat else 1e-10  # Éviter division par zéro
+        return Psat if Psat else 1e-10
     
-    def K_value(self, T, P):
+    def K_value(self, T: float, P: float) -> float:
         """
-        Calcule le coefficient de partage K = y/x
+        Calcule le coefficient de partage K = y/x.
+        Pour un mélange idéal (Loi de Raoult): K = Psat(T) / P.
         
-        Pour un mélange idéal: K = Psat(T) / P
-        
-        Parameters:
-        -----------
-        T : float
-            Température (K)
-        P : float
-            Pression (Pa)
+        Args:
+            T (float): Température (K).
+            P (float): Pression (Pa).
         
         Returns:
-        --------
-        K : float
-            Coefficient de partage
+            float: Coefficient de partage K.
         """
         Psat = self.vapor_pressure(T)
         return Psat / P
     
-    def enthalpy_liquid(self, T, T_ref=298.15):
+    def enthalpy_liquid(self, T: float, T_ref: float = 298.15) -> float:
         """
-        Calcule l'enthalpie du liquide à T par rapport à T_ref
+        Calcule l'enthalpie du liquide à T par rapport à T_ref.
         
-        Parameters:
-        -----------
-        T : float
-            Température (K)
-        T_ref : float
-            Température de référence (K)
+        Args:
+            T (float): Température (K).
+            T_ref (float): Température de référence (K).
         
         Returns:
-        --------
-        H_L : float
-            Enthalpie molaire liquide (J/mol)
+            float: Enthalpie molaire liquide (J/mol).
         """
         self.chem.T = T
         try:
             # Utiliser la capacité calorifique pour l'intégration
             Cp_liquid = self.chem.Cplm  # J/(mol·K)
+            if Cp_liquid is None:
+                 raise ValueError("Cp liquide non disponible")
             H_L = Cp_liquid * (T - T_ref)
             return H_L
         except:
-            # Approximation simple si Cp n'est pas disponible
-            return 4.18 * self.MW * (T - T_ref)  # Approximation eau
+            # Approximation simple si Cp n'est pas disponible (Cp eau approx corrigé par MW relative)
+            # Une meilleure approx serait 200 J/mol/K pour des organiques génériques
+            return 200.0 * (T - T_ref) 
     
-    def enthalpy_vapor(self, T, T_ref=298.15):
+    def enthalpy_vapor(self, T: float, T_ref: float = 298.15) -> float:
         """
-        Calcule l'enthalpie de la vapeur à T par rapport à T_ref
+        Calcule l'enthalpie de la vapeur à T par rapport à T_ref.
+        H_V = H_L + H_vap
         
-        Parameters:
-        -----------
-        T : float
-            Température (K)
-        T_ref : float
-            Température de référence (K)
+        Args:
+            T (float): Température (K).
+            T_ref (float): Température de référence (K).
         
         Returns:
-        --------
-        H_V : float
-            Enthalpie molaire vapeur (J/mol)
+            float: Enthalpie molaire vapeur (J/mol).
         """
         H_L = self.enthalpy_liquid(T, T_ref)
         self.chem.T = T
-        Hvap = self.chem.Hvap if self.chem.Hvap else 40000  # J/mol (valeur typique)
+        Hvap = self.chem.Hvap if self.chem.Hvap else 40000.0  # J/mol (valeur typique par défaut)
         return H_L + Hvap
     
-    def __repr__(self):
+    def __repr__(self) -> str:
         return f"Compound(name='{self.name}', Tb={self.Tb-273.15:.1f}°C, MW={self.MW:.2f})"
 
 
 class ThermodynamicPackage:
     """
-    Package thermodynamique pour calculs d'équilibre et propriétés de mélanges
+    Package thermodynamique pour calculs d'équilibre et propriétés de mélanges.
+    Gère un ensemble de composés.
     """
     
-    def __init__(self, compounds):
+    def __init__(self, compounds: List[Compound]):
         """
-        Parameters:
-        -----------
-        compounds : list of Compound objects
-            Liste des composés du mélange
+        Initialise le package thermodynamique.
+        
+        Args:
+            compounds (List[Compound]): Liste des objets Compound du mélange.
         """
         self.compounds = compounds
         self.n_comp = len(compounds)
         self.compound_names = [c.name for c in compounds]
         
-    def K_values(self, T, P, x=None):
+    def K_values(self, T: float, P: float, x: Optional[np.ndarray] = None) -> np.ndarray:
         """
-        Calcule tous les coefficients K à T et P
+        Calcule tous les coefficients K à T et P.
         
-        Parameters:
-        -----------
-        T : float
-            Température (K)
-        P : float
-            Pression (Pa)
-        x : array, optional
-            Compositions liquides (pour modèles non-idéaux)
+        Args:
+            T (float): Température (K).
+            P (float): Pression (Pa).
+            x (np.ndarray, optional): Compositions liquides (pour modèles non-idéaux futurs).
         
         Returns:
-        --------
-        K : ndarray
-            Coefficients K pour tous les composés
+            np.ndarray: Coefficients K pour tous les composés.
         """
         K = np.array([comp.K_value(T, P) for comp in self.compounds])
         return K
     
-    def relative_volatilities(self, T, P, ref_index=-1):
+    def relative_volatilities(self, T: float, P: float, ref_index: int = -1) -> np.ndarray:
         """
-        Calcule les volatilités relatives par rapport au composé de référence
+        Calcule les volatilités relatives par rapport au composé de référence.
+        alpha_i = K_i / K_ref
         
-        Parameters:
-        -----------
-        T : float
-            Température (K)
-        P : float
-            Pression (Pa)
-        ref_index : int
-            Index du composé de référence (par défaut: le plus lourd)
+        Args:
+            T (float): Température (K).
+            P (float): Pression (Pa).
+            ref_index (int): Index du composé de référence (par défaut: le plus lourd/dernier).
         
         Returns:
-        --------
-        alpha : ndarray
-            Volatilités relatives
+            np.ndarray: Volatilités relatives.
         """
         K = self.K_values(T, P)
         K_ref = K[ref_index]
         alpha = K / K_ref
         return alpha
     
-    def bubble_temperature(self, P, x, T_guess=None, tol=1e-6, max_iter=100):
+    def bubble_temperature(self, P: float, x: np.ndarray, T_guess: Optional[float] = None) -> Tuple[float, np.ndarray]:
         """
-        Calcule la température de bulle pour une composition liquide donnée
+        Calcule la température de bulle pour une composition liquide donnée.
+        Résout l'équation: sum(K_i * x_i) = 1.0
         
-        Résout: sum(K_i * x_i) = 1
-        
-        Parameters:
-        -----------
-        P : float
-            Pression (Pa)
-        x : array
-            Composition liquide (fractions molaires)
-        T_guess : float, optional
-            Estimation initiale de température (K)
+        Args:
+            P (float): Pression (Pa).
+            x (np.ndarray): Composition liquide (fractions molaires).
+            T_guess (float, optional): Estimation initiale de température (K).
         
         Returns:
-        --------
-        T_bubble : float
-            Température de bulle (K)
-        y : array
-            Composition vapeur à l'équilibre
+            Tuple[float, np.ndarray]: (Température de bulle K, Composition vapeur y à l'équilibre).
         """
         x = np.array(x)
         
@@ -249,31 +204,22 @@ class ThermodynamicPackage:
             y = K * x
             y = y / np.sum(y)  # Normalisation
             return T_bubble, y
-        except:
-            print(f"⚠ Convergence difficile pour bubble T avec x={x}")
+        except Exception as e:
+            print(f"⚠ Convergence difficile pour bubble T avec x={x}: {e}")
             return T_guess, x.copy()
     
-    def dew_temperature(self, P, y, T_guess=None, tol=1e-6, max_iter=100):
+    def dew_temperature(self, P: float, y: np.ndarray, T_guess: Optional[float] = None) -> Tuple[float, np.ndarray]:
         """
-        Calcule la température de rosée pour une composition vapeur donnée
+        Calcule la température de rosée pour une composition vapeur donnée.
+        Résout l'équation: sum(y_i / K_i) = 1.0
         
-        Résout: sum(y_i / K_i) = 1
-        
-        Parameters:
-        -----------
-        P : float
-            Pression (Pa)
-        y : array
-            Composition vapeur (fractions molaires)
-        T_guess : float, optional
-            Estimation initiale de température (K)
+        Args:
+            P (float): Pression (Pa).
+            y (np.ndarray): Composition vapeur (fractions molaires).
+            T_guess (float, optional): Estimation initiale de température (K).
         
         Returns:
-        --------
-        T_dew : float
-            Température de rosée (K)
-        x : array
-            Composition liquide à l'équilibre
+            Tuple[float, np.ndarray]: (Température de rosée K, Composition liquide x à l'équilibre).
         """
         y = np.array(y)
         
@@ -283,7 +229,8 @@ class ThermodynamicPackage:
         
         def equation(T):
             K = self.K_values(T, P)
-            return np.sum(y / K) - 1.0
+            # Eviter division par zéro si K est très petit
+            return np.sum(y / (K + 1e-20)) - 1.0
         
         try:
             T_dew = fsolve(equation, T_guess, full_output=False)[0]
@@ -291,59 +238,46 @@ class ThermodynamicPackage:
             x = y / K
             x = x / np.sum(x)  # Normalisation
             return T_dew, x
-        except:
-            print(f"⚠ Convergence difficile pour dew T avec y={y}")
+        except Exception as e:
+            print(f"⚠ Convergence difficile pour dew T avec y={y}: {e}")
             return T_guess, y.copy()
     
-    def mixture_enthalpy_liquid(self, T, x, T_ref=298.15):
+    def mixture_enthalpy_liquid(self, T: float, x: np.ndarray, T_ref: float = 298.15) -> float:
         """
-        Calcule l'enthalpie du mélange liquide
+        Calcule l'enthalpie du mélange liquide.
+        Hypothèse: mélange idéal (pas d'enthalpie d'excès).
         
-        Hypothèse: mélange idéal (pas d'enthalpie de mélange)
-        
-        Parameters:
-        -----------
-        T : float
-            Température (K)
-        x : array
-            Composition molaire liquide
-        T_ref : float
-            Température de référence (K)
+        Args:
+            T (float): Température (K).
+            x (np.ndarray): Composition molaire liquide.
+            T_ref (float): Température de référence (K).
         
         Returns:
-        --------
-        H_L : float
-            Enthalpie molaire du mélange liquide (J/mol)
+            float: Enthalpie molaire du mélange liquide (J/mol).
         """
         H_L = np.sum([x[i] * self.compounds[i].enthalpy_liquid(T, T_ref) 
                      for i in range(self.n_comp)])
         return H_L
     
-    def mixture_enthalpy_vapor(self, T, y, T_ref=298.15):
+    def mixture_enthalpy_vapor(self, T: float, y: np.ndarray, T_ref: float = 298.15) -> float:
         """
-        Calcule l'enthalpie du mélange vapeur
+        Calcule l'enthalpie du mélange vapeur.
         
-        Parameters:
-        -----------
-        T : float
-            Température (K)
-        y : array
-            Composition molaire vapeur
-        T_ref : float
-            Température de référence (K)
+        Args:
+            T (float): Température (K).
+            y (np.ndarray): Composition molaire vapeur.
+            T_ref (float): Température de référence (K).
         
         Returns:
-        --------
-        H_V : float
-            Enthalpie molaire du mélange vapeur (J/mol)
+            float: Enthalpie molaire du mélange vapeur (J/mol).
         """
         H_V = np.sum([y[i] * self.compounds[i].enthalpy_vapor(T, T_ref) 
                      for i in range(self.n_comp)])
         return H_V
     
-    def print_properties(self, T, P):
+    def print_properties(self, T: float, P: float):
         """
-        Affiche les propriétés à T et P
+        Affiche les propriétés thermodynamiques du mélange à T et P.
         """
         print(f"\n{'PROPRIÉTÉS À T={T-273.15:.1f}°C, P={P/1e5:.3f} bar':-^80}")
         print(f"{'Composé':<15} {'Tb (°C)':<12} {'Psat (kPa)':<15} {'K':<12} {'α':<12}")
@@ -361,21 +295,22 @@ class ThermodynamicPackage:
 
 class ShortcutDistillation:
     """
-    Méthodes simplifiées de dimensionnement (Fenske, Underwood, Gilliland, Kirkbride)
+    Méthodes simplifiées de dimensionnement de colonne de distillation.
+    Implémente les méthodes Fenske, Underwood, Gilliland, et Kirkbride (FUGK).
     """
     
-    def __init__(self, thermo_package, F, z_F, P=101325):
+    def __init__(self, thermo_package: ThermodynamicPackage, F: float, z_F: Union[List[float], np.ndarray], P: float = 101325,
+                 light_key: Optional[str] = None, heavy_key: Optional[str] = None):
         """
-        Parameters:
-        -----------
-        thermo_package : ThermodynamicPackage
-            Package thermodynamique
-        F : float
-            Débit d'alimentation (kmol/h)
-        z_F : array
-            Composition de l'alimentation (fractions molaires)
-        P : float
-            Pression de la colonne (Pa)
+        Initialise le calculateur shortcut.
+        
+        Args:
+            thermo_package (ThermodynamicPackage): Package thermodynamique.
+            F (float): Débit d'alimentation (kmol/h).
+            z_F (array-like): Composition de l'alimentation (fractions molaires).
+            P (float): Pression de la colonne (Pa).
+            light_key (str, optional): Nom du composé clé léger.
+            heavy_key (str, optional): Nom du composé clé lourd.
         """
         self.thermo = thermo_package
         self.F = F
@@ -383,59 +318,86 @@ class ShortcutDistillation:
         self.P = P
         self.n_comp = len(z_F)
         
-        # Identifier les composés clés
-        self._identify_key_components()
+        # Initialisation des variables de résultats
+        self.LK_idx: int = 0
+        self.HK_idx: int = 0
+        self.D: float = 0.0
+        self.B: float = 0.0
+        self.x_D: np.ndarray = np.zeros(self.n_comp)
+        self.x_B: np.ndarray = np.zeros(self.n_comp)
+        self.N_min: float = 0.0
+        self.R_min: float = 0.0
+        self.R: float = 0.0
+        self.N_theoretical: float = 0.0
+        self.N_real: int = 0
+        self.feed_stage: int = 0
         
-    def _identify_key_components(self):
+        # Identifier les composés clés
+        self._identify_key_components(light_key, heavy_key)
+        
+    def _identify_key_components(self, light_key: Optional[str] = None, heavy_key: Optional[str] = None):
         """
-        Identifie les composés clés (léger et lourd)
+        Identifie les composés clés (léger LK et lourd HK).
         """
-        # Volatilités relatives à une température moyenne
-        T_avg = np.mean([comp.Tb for comp in self.thermo.compounds])
-        alpha = self.thermo.relative_volatilities(T_avg, self.P)
+        # Si fournis explicitement
+        if light_key and heavy_key:
+            try:
+                self.LK_idx = self.thermo.compound_names.index(light_key)
+                self.HK_idx = self.thermo.compound_names.index(heavy_key)
+                print(f"\n✓ Composés clés définis par l'utilisateur:")
+                print(f"  Clé léger (LK): {light_key}")
+                print(f"  Clé lourd (HK): {heavy_key}")
+                return
+            except ValueError:
+                print("⚠ Composés clés spécifiés introuvables, basculement sur identification auto.")
+
+        # Identification automatique (par défaut: les plus volatils/lourds significatifs)
+        # On utilise la température de bulle de l'alimentation pour le tri
+        T_feed, _ = self.thermo.bubble_temperature(self.P, self.z_F)
+        alpha = self.thermo.relative_volatilities(T_feed, self.P)
         
         # Trier par volatilité décroissante
         sorted_indices = np.argsort(alpha)[::-1]
         
-        # Clé léger: composé le plus volatil avec z_F significatif
-        # Clé lourd: composé le moins volatil avec z_F significatif
-        threshold = 0.01  # Seuil de composition significative
+        threshold = 0.01  # Seuil de composition significative (1%)
         
+        self.LK_idx = -1
+        self.HK_idx = -1
+        
+        # Recherche du LK (le plus volatil significatif)
         for idx in sorted_indices:
             if self.z_F[idx] > threshold:
-                self.LK_idx = idx  # Light Key
+                self.LK_idx = idx
                 break
         
+        # Recherche du HK (le moins volatil significatif)
         for idx in sorted_indices[::-1]:
             if self.z_F[idx] > threshold:
-                self.HK_idx = idx  # Heavy Key
+                self.HK_idx = idx
                 break
+                
+        # Fallback
+        if self.LK_idx == -1: self.LK_idx = sorted_indices[0]
+        if self.HK_idx == -1: self.HK_idx = sorted_indices[-1]
         
-        print(f"\n✓ Composés clés identifiés:")
+        # S'assurer qu'ils sont différents et adjacents si possible pour une coupe nette
+        # Si LK et HK sont éloignés, cela signifie qu'il y a des composés intermédiaires (Distributed keys)
+        # Pour une coupe simple, on préfère souvent définir la coupe entre deux adjacents.
+        # Mais ici on garde la logique "lightest/heaviest" par défaut si non spécifié.
+        
+        if self.LK_idx == self.HK_idx and self.n_comp > 1:
+            if self.LK_idx == sorted_indices[0]:
+                self.HK_idx = sorted_indices[1]
+            else:
+                self.LK_idx = sorted_indices[-2]
+
+        print(f"\n✓ Composés clés identifiés (Auto):")
         print(f"  Clé léger (LK): {self.thermo.compound_names[self.LK_idx]}")
         print(f"  Clé lourd (HK): {self.thermo.compound_names[self.HK_idx]}")
     
-    def material_balance(self, recovery_LK_D=0.95, recovery_HK_B=0.95):
+    def material_balance(self, recovery_LK_D: float = 0.95, recovery_HK_B: float = 0.95) -> Tuple[float, float, np.ndarray, np.ndarray]:
         """
-        Calcule les bilans matières globaux
-        
-        Parameters:
-        -----------
-        recovery_LK_D : float
-            Récupération du clé léger dans le distillat (fraction)
-        recovery_HK_B : float
-            Récupération du clé lourd dans le résidu (fraction)
-        
-        Returns:
-        --------
-        D : float
-            Débit de distillat (kmol/h)
-        B : float
-            Débit de résidu (kmol/h)
-        x_D : array
-            Composition du distillat
-        x_B : array
-            Composition du résidu
+        Calcule les bilans matières globaux.
         """
         # Débits des clés
         LK_in_feed = self.F * self.z_F[self.LK_idx]
@@ -449,39 +411,45 @@ class ShortcutDistillation:
         HK_in_D = HK_in_feed - HK_in_B
         
         # Initialisation des compositions
-        d = np.zeros(self.n_comp)  # Débits dans distillat
-        b = np.zeros(self.n_comp)  # Débits dans résidu
+        d = np.zeros(self.n_comp)
+        b = np.zeros(self.n_comp)
         
         d[self.LK_idx] = LK_in_D
         d[self.HK_idx] = HK_in_D
         b[self.LK_idx] = LK_in_B
         b[self.HK_idx] = HK_in_B
         
-        # Distribution des composés non-clés (approximation)
+        # Distribution des composés non-clés
+        # On utilise la volatilité à la température d'alimentation pour la distribution préliminaire
+        T_feed, _ = self.thermo.bubble_temperature(self.P, self.z_F)
+        alpha = self.thermo.relative_volatilities(T_feed, self.P)
+        
+        alpha_LK = alpha[self.LK_idx]
+        alpha_HK = alpha[self.HK_idx]
+        
         for i in range(self.n_comp):
             if i != self.LK_idx and i != self.HK_idx:
-                T_avg = np.mean([comp.Tb for comp in self.thermo.compounds])
-                alpha = self.thermo.relative_volatilities(T_avg, self.P)
-                
-                if alpha[i] > alpha[self.LK_idx]:
+                if alpha[i] > alpha_LK:
                     # Plus léger que LK: tout dans distillat
                     d[i] = self.F * self.z_F[i]
-                    b[i] = 0
-                elif alpha[i] < alpha[self.HK_idx]:
+                    b[i] = 0.0
+                elif alpha[i] < alpha_HK:
                     # Plus lourd que HK: tout dans résidu
-                    d[i] = 0
+                    d[i] = 0.0
                     b[i] = self.F * self.z_F[i]
                 else:
-                    # Entre LK et HK: répartition proportionnelle
-                    ratio = (alpha[i] - alpha[self.HK_idx]) / (alpha[self.LK_idx] - alpha[self.HK_idx])
+                    # Composé intermédiaire (sandwich): distribution
+                    # Approximation de Geddes-Fenske simplifiée
+                    ratio = (alpha[i] - alpha_HK) / (alpha_LK - alpha_HK)
                     d[i] = ratio * self.F * self.z_F[i]
-                    b[i] = (1 - ratio) * self.F * self.z_F[i]
+                    b[i] = (1.0 - ratio) * self.F * self.z_F[i]
         
         D = np.sum(d)
         B = np.sum(b)
         
-        x_D = d / D
-        x_B = b / B
+        # Eviter division par zéro
+        x_D = d / D if D > 0 else np.zeros(self.n_comp)
+        x_B = b / B if B > 0 else np.zeros(self.n_comp)
         
         self.D = D
         self.B = B
@@ -490,137 +458,116 @@ class ShortcutDistillation:
         
         return D, B, x_D, x_B
     
-    def fenske_equation(self):
+    def fenske_equation(self) -> Tuple[float, float]:
         """
-        Calcule le nombre minimum de plateaux (reflux total)
-        
-        Équation de Fenske:
-        N_min = log[(x_LK/x_HK)_D / (x_LK/x_HK)_B] / log(α_avg)
-        
-        Returns:
-        --------
-        N_min : float
-            Nombre minimum de plateaux théoriques
-        alpha_avg : float
-            Volatilité relative moyenne
+        Calcule le nombre minimum de plateaux (N_min) à reflux total.
+        Utilise la moyenne géométrique des volatilités en tête et en fond.
         """
-        # Température moyenne entre tête et fond
-        T_top = self.thermo.compounds[self.LK_idx].Tb
-        T_bottom = self.thermo.compounds[self.HK_idx].Tb
-        T_avg = (T_top + T_bottom) / 2
+        # Estimation des températures de bulle en tête et fond
+        # Ces températures sont plus précises que les Tb des corps purs
+        T_top, _ = self.thermo.bubble_temperature(self.P, self.x_D)
+        T_bottom, _ = self.thermo.bubble_temperature(self.P, self.x_B)
         
-        # Volatilité relative moyenne
-        alpha = self.thermo.relative_volatilities(T_avg, self.P)
-        alpha_LK_HK = alpha[self.LK_idx] / alpha[self.HK_idx]
+        # Volatilités relatives
+        alpha_top = self.thermo.relative_volatilities(T_top, self.P)
+        alpha_bottom = self.thermo.relative_volatilities(T_bottom, self.P)
+        
+        alpha_LK_HK_top = alpha_top[self.LK_idx] / alpha_top[self.HK_idx]
+        alpha_LK_HK_bottom = alpha_bottom[self.LK_idx] / alpha_bottom[self.HK_idx]
+        
+        # Moyenne géométrique (Standard Fenske)
+        alpha_avg = np.sqrt(alpha_LK_HK_top * alpha_LK_HK_bottom)
         
         # Rapports des clés
-        ratio_D = self.x_D[self.LK_idx] / self.x_D[self.HK_idx]
-        ratio_B = self.x_B[self.LK_idx] / self.x_B[self.HK_idx]
+        xD_LK = max(self.x_D[self.LK_idx], 1e-10)
+        xD_HK = max(self.x_D[self.HK_idx], 1e-10)
+        xB_LK = max(self.x_B[self.LK_idx], 1e-10)
+        xB_HK = max(self.x_B[self.HK_idx], 1e-10)
+        
+        ratio_D = xD_LK / xD_HK
+        ratio_B = xB_LK / xB_HK
         
         # Nombre minimum de plateaux
-        N_min = np.log(ratio_D / ratio_B) / np.log(alpha_LK_HK)
+        N_min = np.log(ratio_D / ratio_B) / np.log(alpha_avg)
         
         self.N_min = N_min
-        self.alpha_avg = alpha_LK_HK
+        self.alpha_avg = alpha_avg
         
-        return N_min, alpha_LK_HK
+        return N_min, alpha_avg
     
-    def underwood_method(self, q=1.0):
+    def underwood_method(self, q: float = 1.0) -> Tuple[float, float]:
         """
-        Calcule le reflux minimum par la méthode d'Underwood
-        
-        Parameters:
-        -----------
-        q : float
-            Qualité de l'alimentation (1.0 = liquide saturé)
-        
-        Returns:
-        --------
-        R_min : float
-            Rapport de reflux minimum
-        theta : float
-            Racine de l'équation d'Underwood
+        Calcule le reflux minimum (R_min) par la méthode d'Underwood.
         """
-        # Température moyenne
-        T_avg = np.mean([comp.Tb for comp in self.thermo.compounds])
-        alpha = self.thermo.relative_volatilities(T_avg, self.P)
+        # Température de référence pour Underwood: Température d'alimentation (approximée)
+        # Si q=1 (liquide bouillant), c'est T_bubble(z_F).
+        # Si q=0 (vapeur saturée), c'est T_dew(z_F).
+        # Pour simplifier, on utilise T_bubble(z_F) comme base, ou une moyenne pondérée.
+        T_feed, _ = self.thermo.bubble_temperature(self.P, self.z_F)
+        
+        alpha = self.thermo.relative_volatilities(T_feed, self.P)
         
         # Équation 1: Trouver theta
-        def equation1(theta):
-            return np.sum(alpha * self.z_F / (alpha - theta)) - (1 - q)
+        def equation1(theta_val):
+            denom = alpha - theta_val
+            denom[np.abs(denom) < 1e-9] = 1e-9
+            return np.sum(alpha * self.z_F / denom) - (1 - q)
         
-        # Theta est entre alpha_HK et alpha_LK
         alpha_HK = alpha[self.HK_idx]
         alpha_LK = alpha[self.LK_idx]
         
         try:
-            theta = brentq(equation1, alpha_HK + 0.01, alpha_LK - 0.01)
+            theta = brentq(equation1, alpha_HK + 0.001, alpha_LK - 0.001)
         except:
-            # Si brentq échoue, utiliser une valeur intermédiaire
             theta = (alpha_HK + alpha_LK) / 2
             print(f"⚠ Convergence difficile pour theta, utilisation de {theta:.3f}")
         
         # Équation 2: Calculer R_min
-        R_min_plus_1 = np.sum(alpha * self.x_D / (alpha - theta))
-        R_min = max(R_min_plus_1 - 1, 0.5)  # Minimum physique
+        denom = alpha - theta
+        denom[np.abs(denom) < 1e-9] = 1e-9
+        R_min_plus_1 = np.sum(alpha * self.x_D / denom)
+        R_min = max(R_min_plus_1 - 1, 0.1)
         
         self.R_min = R_min
         self.theta = theta
         
         return R_min, theta
     
-    def gilliland_correlation(self, R):
+    def gilliland_correlation(self, R: float) -> float:
         """
-        Calcule le nombre de plateaux avec la corrélation de Gilliland
-        
-        Parameters:
-        -----------
-        R : float
-            Rapport de reflux opératoire
-        
-        Returns:
-        --------
-        N : float
-            Nombre de plateaux théoriques
+        Calcule le nombre de plateaux théoriques (N) avec la corrélation de Gilliland.
         """
+        if R <= self.R_min:
+            return float('inf')
+            
         X = (R - self.R_min) / (R + 1)
         
-        # Corrélation de Gilliland
+        # Corrélation de Gilliland (Eduljee 1975)
         exponent = (1 + 54.4*X) * (X - 1) / ((11 + 117.2*X) * np.sqrt(X + 1e-10))
         Y = 1 - np.exp(exponent)
         
-        # Nombre de plateaux
-        N = self.N_min + Y / (1 - Y + 1e-10)
+        N = (self.N_min + Y) / (1 - Y + 1e-10)
         
         return N
     
-    def kirkbride_equation(self, N_total):
+    def kirkbride_equation(self, N_total: float) -> Tuple[int, int, int]:
         """
-        Détermine la position du plateau d'alimentation
-        
-        Parameters:
-        -----------
-        N_total : int
-            Nombre total de plateaux
-        
-        Returns:
-        --------
-        N_R : int
-            Nombre de plateaux en rectification
-        N_S : int
-            Nombre de plateaux en épuisement
-        feed_stage : int
-            Numéro du plateau d'alimentation
+        Détermine la position du plateau d'alimentation optimale.
         """
-        # Ratio selon Kirkbride
-        ratio_term = (self.B / self.D) * \
-                    (self.z_F[self.HK_idx] / self.z_F[self.LK_idx]) * \
-                    (self.x_B[self.LK_idx] / self.x_D[self.HK_idx])**2
+        z_HK = self.z_F[self.HK_idx]
+        z_LK = self.z_F[self.LK_idx]
+        xB_LK = self.x_B[self.LK_idx]
+        xD_HK = self.x_D[self.HK_idx]
+        
+        term1 = self.B / self.D if self.D > 0 else 1.0
+        term2 = z_HK / z_LK if z_LK > 0 else 1.0
+        term3 = (xB_LK / xD_HK)**2 if xD_HK > 0 else 1.0
+        
+        ratio_term = term1 * term2 * term3
         
         log_ratio = 0.206 * np.log(ratio_term + 1e-10)
         N_R_over_N_S = np.exp(log_ratio)
         
-        # Résolution
         N_S = N_total / (1 + N_R_over_N_S)
         N_R = N_total - N_S
         
@@ -628,84 +575,35 @@ class ShortcutDistillation:
         
         return int(np.ceil(N_R)), int(np.floor(N_S)), feed_stage
     
-    def complete_shortcut_design(self, recovery_LK_D=0.95, recovery_HK_B=0.95,
-                                 R_factor=1.3, q=1.0, efficiency=0.70):
+    def complete_shortcut_design(self, recovery_LK_D: float = 0.95, recovery_HK_B: float = 0.95,
+                                 R_factor: float = 1.3, q: float = 1.0, efficiency: float = 0.70) -> Dict[str, Any]:
         """
-        Dimensionnement complet par méthodes simplifiées
-        
-        Parameters:
-        -----------
-        recovery_LK_D : float
-            Récupération clé léger dans distillat
-        recovery_HK_B : float
-            Récupération clé lourd dans résidu
-        R_factor : float
-            Facteur multiplicatif pour reflux (R = R_factor * R_min)
-        q : float
-            Qualité alimentation
-        efficiency : float
-            Efficacité des plateaux
-        
-        Returns:
-        --------
-        results : dict
-            Dictionnaire avec tous les résultats
+        Exécute le dimensionnement complet par méthodes simplifiées.
         """
-        print("\n" + "=" * 80)
-        print("DIMENSIONNEMENT PAR MÉTHODES SIMPLIFIÉES")
-        print("=" * 80)
-        
         # 1. Bilans matières
-        print("\n1. BILANS MATIÈRES GLOBAUX")
         D, B, x_D, x_B = self.material_balance(recovery_LK_D, recovery_HK_B)
         
-        print(f"   Débit distillat: D = {D:.2f} kmol/h")
-        print(f"   Débit résidu: B = {B:.2f} kmol/h")
-        
         # 2. Fenske
-        print("\n2. ÉQUATION DE FENSKE (reflux total)")
         N_min, alpha_avg = self.fenske_equation()
-        print(f"   N_min = {N_min:.2f} plateaux théoriques")
-        print(f"   α_avg(LK/HK) = {alpha_avg:.3f}")
         
         # 3. Underwood
-        print("\n3. MÉTHODE D'UNDERWOOD (reflux minimum)")
         R_min, theta = self.underwood_method(q)
-        print(f"   R_min = {R_min:.3f}")
-        print(f"   θ = {theta:.3f}")
         
         # 4. Gilliland
-        print("\n4. CORRÉLATION DE GILLILAND")
         R = R_factor * R_min
         N_theoretical = self.gilliland_correlation(R)
-        print(f"   R opératoire = {R:.3f} ({R_factor}× R_min)")
-        print(f"   N théorique = {N_theoretical:.2f} plateaux")
         
         # 5. Plateaux réels
         N_real = int(np.ceil(N_theoretical / efficiency))
-        print(f"   Efficacité = {efficiency*100:.1f}%")
-        print(f"   N réel = {N_real} plateaux")
         
         # 6. Kirkbride
-        print("\n5. ÉQUATION DE KIRKBRIDE (position alimentation)")
         N_R, N_S, feed_stage = self.kirkbride_equation(N_real)
-        print(f"   Plateaux rectification: {N_R}")
-        print(f"   Plateaux épuisement: {N_S}")
-        print(f"   Plateau d'alimentation: {feed_stage}")
         
         # 7. Débits internes
-        print("\n6. DÉBITS INTERNES")
         L = R * D
         V = L + D
-        L_prime = L + self.F * q  # Hypothèse: q fraction liquide
-        V_prime = V
-        
-        print(f"   Liquide rectification: L = {L:.2f} kmol/h")
-        print(f"   Vapeur rectification: V = {V:.2f} kmol/h")
-        print(f"   Liquide épuisement: L' = {L_prime:.2f} kmol/h")
-        print(f"   Vapeur épuisement: V' = {V_prime:.2f} kmol/h")
-        
-        print("\n" + "=" * 80)
+        L_prime = L + self.F * q
+        V_prime = V + self.F * (q - 1)
         
         results = {
             'D': D,
@@ -728,9 +626,11 @@ class ShortcutDistillation:
             'L_prime': L_prime,
             'V_prime': V_prime,
             'recovery_LK_D': recovery_LK_D,
-            'recovery_HK_B': recovery_HK_B
+            'recovery_HK_B': recovery_HK_B,
+            'q': q,
+            'LK_idx': self.LK_idx,
+            'HK_idx': self.HK_idx
         }
         
+        self.results = results
         return results
-
-# Suite dans le prochain fichier...

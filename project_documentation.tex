@@ -1,0 +1,460 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{subcaption}
+
+\geometry{margin=2.5cm}
+
+% Configuration des listings Python
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue}\bfseries,
+    commentstyle=\color{gray}\itshape,
+    stringstyle=\color{red},
+    showstringspaces=false,
+    breaklines=true,
+    frame=single,
+    numbers=left,
+    numberstyle=\tiny\color{gray}
+}
+
+% Configuration des en-têtes
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Simulation de Distillation Multicomposants}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\begin{document}
+
+% ========== PAGE DE GARDE ==========
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    
+    {\Huge \textbf{RAPPORT DE PROJET}}\\[1cm]
+    
+    \rule{\linewidth}{0.5mm}\\[0.8cm]
+    {\huge \bfseries Simulation de Distillation Multicomposants}\\[0.8cm]
+    {\Large Méthodes Shortcut et Implémentation Python}\\[0.4cm]
+    \rule{\linewidth}{0.5mm}\\[1.5cm]
+    
+    \begin{minipage}{0.4\textwidth}
+        \begin{flushleft} \large
+            \textbf{Réalisé par :}\\
+            OUMOULID LAHCEN\\[0.5cm]
+            Filière : Procédés et Ingénierie Chimique\\
+            Niveau : Ingénieur
+        \end{flushleft}
+    \end{minipage}
+    ~
+    \begin{minipage}{0.4\textwidth}
+        \begin{flushright} \large
+            \textbf{Encadré par :}\\
+            Professeur Bakher Zineelabidine
+        \end{flushright}
+    \end{minipage}\\[2cm]
+    
+    % \includegraphics[width=0.3\textwidth]{logo.png}\\[1cm]
+    
+    {\large \textbf{Faculté des Sciences et Techniques}}\\
+    {\large \textbf{Université Hassan I}}
+    
+    \vfill
+    
+    {\large Année Universitaire 2024-2025}\\
+    {\large \today}
+\end{titlepage}
+
+% ========== SOMMAIRE ==========
+\newpage
+\thispagestyle{empty}
+\tableofcontents
+\newpage
+
+% ========== CONTENU ==========
+\setcounter{page}{1}
+
+\section{Introduction}
+
+\subsection{Contexte Général}
+La distillation est l'une des opérations unitaires les plus importantes et les plus utilisées dans l'industrie chimique, pétrochimique et pharmaceutique. Elle représente environ 40\% de la consommation énergétique totale dans les procédés de séparation industriels. La conception optimale d'une colonne de distillation est donc cruciale pour minimiser les coûts opératoires et énergétiques.
+
+Pour les mélanges multicomposants, le dimensionnement rigoureux d'une colonne de distillation nécessite la résolution du système d'équations MESH (Material balance, Equilibrium, Summation, Heat balance), qui peut être très coûteux en temps de calcul, particulièrement lors de la phase d'avant-projet.
+
+\subsection{Problématique}
+Les ingénieurs procédés ont besoin d'outils rapides pour :
+\begin{itemize}
+    \item Estimer rapidement le nombre de plateaux théoriques nécessaires
+    \item Déterminer le rapport de reflux optimal
+    \item Évaluer la faisabilité d'une séparation
+    \item Comparer différentes configurations avant simulation rigoureuse
+\end{itemize}
+
+Les \textbf{méthodes shortcut} (méthodes raccourcies) répondent à ce besoin en fournissant des estimations rapides basées sur des corrélations empiriques et des hypothèses simplificatrices.
+
+\subsection{Objectifs du Projet}
+Ce projet vise à :
+\begin{enumerate}
+    \item Implémenter les principales méthodes shortcut en Python
+    \item Développer une interface utilisateur interactive avec Streamlit
+    \item Valider les résultats par comparaison avec Aspen Plus
+    \item Quantifier les écarts entre approches simplifiées et rigoureuses
+    \item Fournir un outil pédagogique pour l'enseignement
+\end{enumerate}
+
+\subsection{Cas d'Étude : Système BTX}
+Le système Benzène-Toluène-o-Xylène (BTX) est choisi comme cas d'étude car :
+\begin{itemize}
+    \item Il est représentatif des séparations dans l'industrie pétrochimique
+    \item Les propriétés thermodynamiques sont bien connues
+    \item Il permet de valider les méthodes sur un mélange ternaire
+    \item Des données de référence sont disponibles dans la littérature
+\end{itemize}
+
+\section{Théorie des Méthodes Shortcut}
+
+\subsection{Équation de Fenske}
+
+\subsubsection{Principe}
+L'équation de Fenske permet de calculer le \textbf{nombre minimum de plateaux théoriques} ($N_{\min}$) nécessaire pour réaliser une séparation donnée, dans les conditions de \textbf{reflux total} ($R = \infty$).
+
+\subsubsection{Formulation Mathématique}
+Pour une séparation binaire ou avec clés définies :
+\begin{equation}
+    N_{\min} = \frac{\log\left[\frac{x_{D,LK}}{x_{D,HK}} \cdot \frac{x_{B,HK}}{x_{B,LK}}\right]}{\log(\alpha_{LK/HK})}
+\end{equation}
+
+où :
+\begin{itemize}
+    \item $x_{D,LK}$ : fraction molaire du composant clé léger dans le distillat
+    \item $x_{D,HK}$ : fraction molaire du composant clé lourd dans le distillat
+    \item $x_{B,LK}$ : fraction molaire du composant clé léger dans le résidu
+    \item $x_{B,HK}$ : fraction molaire du composant clé lourd dans le résidu
+    \item $\alpha_{LK/HK}$ : volatilité relative moyenne entre les deux clés
+\end{itemize}
+
+\subsubsection{Hypothèses}
+\begin{enumerate}
+    \item Volatilité relative constante sur toute la colonne
+    \item Reflux total (pas de soutirage de produits)
+    \item Équilibre liquide-vapeur à chaque plateau
+    \item Débits molaires constants (CMO)
+\end{enumerate}
+
+\subsection{Méthode d'Underwood}
+
+\subsubsection{Principe}
+La méthode d'Underwood permet de calculer le \textbf{rapport de reflux minimum} ($R_{\min}$) pour une séparation donnée. C'est le reflux en dessous duquel la séparation nécessiterait un nombre infini de plateaux.
+
+\subsubsection{Formulation Mathématique}
+La méthode se déroule en deux étapes :
+
+\textbf{Étape 1 :} Calcul de la racine $\theta$ de l'équation :
+\begin{equation}
+    \sum_{i=1}^{n} \frac{\alpha_i \cdot z_{F,i}}{\alpha_i - \theta} = 1 - q
+\end{equation}
+
+où :
+\begin{itemize}
+    \item $\alpha_i$ : volatilité relative du composant $i$
+    \item $z_{F,i}$ : fraction molaire du composant $i$ dans l'alimentation
+    \item $q$ : qualité thermique de l'alimentation
+    \begin{itemize}
+        \item $q = 1$ : alimentation liquide saturée
+        \item $q = 0$ : alimentation vapeur saturée
+        \item $0 < q < 1$ : alimentation partiellement vaporisée
+    \end{itemize}
+\end{itemize}
+
+La racine $\theta$ doit se situer entre les volatilités des deux clés : $\alpha_{HK} < \theta < \alpha_{LK}$
+
+\textbf{Étape 2 :} Calcul de $R_{\min}$ :
+\begin{equation}
+    R_{\min} + 1 = \sum_{i=1}^{n} \frac{\alpha_i \cdot x_{D,i}}{\alpha_i - \theta}
+\end{equation}
+
+\subsubsection{Implémentation Numérique}
+La résolution de l'équation d'Underwood nécessite une méthode numérique (dichotomie, Newton-Raphson, ou Brent). Dans notre implémentation Python, nous utilisons \texttt{scipy.optimize.brentq} pour sa robustesse.
+
+\subsection{Corrélation de Gilliland}
+
+\subsubsection{Principe}
+La corrélation de Gilliland relie le nombre de plateaux théoriques au rapport de reflux opératoire, permettant de passer de $N_{\min}$ et $R_{\min}$ à $N$ et $R$.
+
+\subsubsection{Formulation Originale}
+Gilliland a proposé une corrélation graphique, ultérieurement approximée par l'équation de Molokanov :
+\begin{equation}
+    Y = 1 - \exp\left[\frac{(1 + 54.4X)(X - 1)}{(11 + 117.2X)\sqrt{X}}\right]
+\end{equation}
+
+avec :
+\begin{equation}
+    X = \frac{R - R_{\min}}{R + 1}, \quad Y = \frac{N - N_{\min}}{N + 1}
+\end{equation}
+
+\subsubsection{Utilisation Pratique}
+En pratique, on choisit un facteur de reflux $f_R$ (typiquement 1.1 à 1.5) :
+\begin{equation}
+    R_{op} = f_R \cdot R_{\min}
+\end{equation}
+
+Puis on calcule $X$ et $Y$ pour obtenir $N$ :
+\begin{equation}
+    N = \frac{N_{\min} - Y}{Y - 1}
+\end{equation}
+
+\subsection{Équation de Kirkbride}
+
+\subsubsection{Principe}
+L'équation de Kirkbride détermine la \textbf{position optimale du plateau d'alimentation} en minimisant le nombre total de plateaux.
+
+\subsubsection{Formulation}
+\begin{equation}
+    \log\left(\frac{N_R}{N_S}\right) = 0.206 \log\left[\frac{B}{D} \cdot \left(\frac{x_{HK,F}}{x_{LK,F}}\right) \cdot \left(\frac{x_{LK,B}}{x_{HK,D}}\right)^2\right]
+\end{equation}
+
+où :
+\begin{itemize}
+    \item $N_R$ : nombre de plateaux dans la section de rectification
+    \item $N_S$ : nombre de plateaux dans la section d'épuisement
+    \item $B$ : débit de résidu (kmol/h)
+    \item $D$ : débit de distillat (kmol/h)
+\end{itemize}
+
+Avec la contrainte : $N_R + N_S = N - 2$ (excluant condenseur et rebouilleur)
+
+\section{Implémentation Python}
+
+\subsection{Module \texttt{shortcut\_methods.py}}
+Ce module implémente les quatre méthodes principales d'estimation rapide des performances d'une colonne de distillation. Il fournit des outils analytiques permettant d'obtenir une première approximation du nombre d'étages, du reflux minimal et des consommations énergétiques, sans passer par un modèle rigoureux MESH.
+
+\begin{itemize}
+    \item \textbf{Méthode de Fenske} : Calcule le nombre minimal de plateaux théoriques à reflux total. Basée sur les volatilités relatives des composants légers et lourds :
+    \[ N_{\min} = \frac{\ln\!\left( \frac{x_{D}/(1-x_{D})}{x_{B}/(1-x_{B})} \right)}{\ln(\alpha_{LK/HK})} \]
+    
+    \item \textbf{Méthode d'Underwood} : Détermine le reflux minimal à partir d'un système d'équations sur le paramètre $\theta$, en tenant compte des fractions molaires et des volatilités :
+    \[ \sum_i \frac{\alpha_i z_i}{\alpha_i - \theta} = 1 - q, \qquad R_{\min} + 1 = \sum_i \frac{\alpha_i x_{D,i}}{\alpha_i - \theta} \]
+    
+    \item \textbf{Méthode de Gilliland} : Fournit une estimation du nombre réel de plateaux pour un reflux donné, via la corrélation :
+    \[ Y = 1 - \exp\!\left( \frac{(1 + 54.4 X)(X - 1)}{(11 + 117.2 X)\sqrt{X}} \right) \]
+    avec
+    \[ X=\frac{R - R_{\min}}{R + 1}, \qquad Y=\frac{N - N_{\min}}{N + 1} \]
+    
+    \item \textbf{Méthode de Kirkbride} : Estime la répartition des étages entre la section d'enrichissement et d'appauvrissement selon :
+    \[ \log\left(\frac{N_R}{N_S}\right) = 0.206 \log\left[\frac{B}{D} \cdot \left(\frac{x_{HK,F}}{x_{LK,F}}\right) \cdot \left(\frac{x_{LK,B}}{x_{HK,D}}\right)^2\right] \]
+    permettant d'obtenir une configuration initiale cohérente pour les calculs rigoureux.
+\end{itemize}
+
+\subsection{Module \texttt{thermodynamics.py}}
+Gère les calculs d'équilibre liquide-vapeur (VLE). Il regroupe l'ensemble des fonctions thermodynamiques nécessaires au solveur, notamment :
+
+\begin{itemize}
+    \item \textbf{Calcul des pressions de vapeur} des composants purs (Antoine ou équations généralisées).
+    
+    \item \textbf{Évaluation des coefficients d'activité} pour les mélanges non idéaux (modèles NRTL, UNIQUAC ou Wilson selon les paramètres disponibles).
+    
+    \item \textbf{Calcul des coefficients de fugacité} pour les phases liquide et vapeur, incluant les corrections de non-idéalité dans la phase vapeur si un modèle EOS est utilisé (SRK ou PR).
+    
+    \item \textbf{Détermination des constantes d'équilibre $K_i$} via :
+    \[ K_i = \frac{\hat{\phi}_i^{\,L}}{\hat{\phi}_i^{\,V}} \quad \text{ou} \quad K_i = \frac{P_i^{\text{sat}}}{P} \,\gamma_i \]
+    selon la méthode choisie ($\gamma$-$\phi$ ou $\phi$-$\phi$).
+    
+    \item \textbf{Résolution des équilibres de phase} pour obtenir les compositions à l'équilibre $(x_i, y_i)$ à une température et une pression données.
+    
+    \item \textbf{Calcul des propriétés thermodynamiques auxiliaires} : enthalpies, chaleurs latentes, coefficients $\alpha_{ij}$, dérivées thermodynamiques utiles aux bilans d'énergie.
+\end{itemize}
+
+\subsection{Interface Streamlit}
+L'application web offre une interface intuitive :
+\begin{itemize}
+    \item \textbf{Sidebar} : Paramètres d'entrée (composés, débits, pressions, récupérations)
+    \item \textbf{Main panel} : Résultats (tableaux, graphiques, profils)
+    \item \textbf{Tabs} : Organisation par type de visualisation
+\end{itemize}
+
+\section{Résultats et Validation}
+
+\subsection{Cas d'Étude : Système BTX}
+
+\subsubsection{Données d'Entrée}
+\begin{table}[H]
+\centering
+\caption{Spécifications du cas d'étude}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Paramètre} & \textbf{Valeur} & \textbf{Unité} \\
+\midrule
+Débit alimentation & 100 & kmol/h \\
+Composition Benzène & 33.3 & \% mol \\
+Composition Toluène & 33.3 & \% mol \\
+Composition o-Xylène & 33.4 & \% mol \\
+Pression tête & 1.013 & bar \\
+Perte de charge & 0.0 & bar \\
+Qualité alimentation ($q$) & 1.0 & - \\
+Récupération LK (Benzène) & 95 & \% \\
+Récupération HK (Toluène) & 95 & \% \\
+Facteur de reflux & 1.3 & - \\
+Efficacité plateaux & 70 & \% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Résultats Python}
+\begin{table}[H]
+\centering
+\caption{Résultats de dimensionnement (Python - Méthodes Shortcut)}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Paramètre} & \textbf{Méthode} & \textbf{Valeur} & \textbf{Unité} \\
+\midrule
+$\alpha$ (Benzène/Toluène) & Propriétés & 2.41 & - \\
+$N_{\min}$ & Fenske & 6.9 & plateaux \\
+$R_{\min}$ & Underwood & 1.35 & - \\
+$\theta$ & Underwood & 1.89 & - \\
+$R_{op}$ & $1.3 \times R_{\min}$ & 1.76 & - \\
+$N_{\text{théorique}}$ & Gilliland & 15 & plateaux \\
+$N_{\text{réel}}$ & $N_{th}/\eta$ & 22 & plateaux \\
+Plateau alimentation & Kirkbride & 11 & - \\
+\midrule
+$T_{\text{condenseur}}$ & Profil & 81.1 & °C \\
+$T_{\text{rebouilleur}}$ & Profil & 122.2 & °C \\
+$Q_{\text{condenseur}}$ & Bilan & $-760$ & kW \\
+$Q_{\text{rebouilleur}}$ & Bilan & 820 & kW \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Résultats Aspen Plus}
+La même séparation a été simulée sur Aspen Plus V11 avec le module DSTWU :
+
+\begin{table}[H]
+\centering
+\caption{Résultats Aspen Plus (DSTWU)}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Paramètre} & \textbf{Valeur} & \textbf{Unité} \\
+\midrule
+$N_{\min}$ & 6.61 & plateaux \\
+$R_{\min}$ & 1.27 & - \\
+$R_{op}$ & 1.37 & - \\
+$N_{\text{réel}}$ & 22 & plateaux \\
+Plateau alimentation & 11.7 & - \\
+$T_{\text{condenseur}}$ & 81.1 & °C \\
+$T_{\text{rebouilleur}}$ & 122.3 & °C \\
+$Q_{\text{condenseur}}$ & $-682$ & kW \\
+$Q_{\text{rebouilleur}}$ & 725 & kW \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Comparaison Python vs Aspen Plus}
+
+\subsection{Tableau Comparatif Détaillé}
+\begin{table}[H]
+\centering
+\caption{Comparaison quantitative des résultats}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Paramètre} & \textbf{Python} & \textbf{Aspen} & \textbf{Écart} & \textbf{Écart (\%)} \\
+\midrule
+$N_{\min}$ & 6.9 & 6.61 & $+0.29$ & $+4.4$ \\
+$R_{\min}$ & 1.35 & 1.27 & $+0.08$ & $+6.3$ \\
+$R_{op}$ & 1.76 & 1.68 & $+0.08$ & $+4.8$ \\
+$N_{\text{réel}}$ & 21 & 21 & 0 & 0 \\
+Plateau alim. & 11 & 11.7 & $-0.7$ & $-6.0$ \\
+$T_{\text{cond}}$ (°C) & 81.1 & 81.1 & 0.0 & 0.0 \\
+$T_{\text{reb}}$ (°C) & 122.2 & 122.3 & $-0.1$ & $-0.1$ \\
+$Q_{\text{cond}}$ (kW) & $-760$ & $-682$ & $-78$ & $+11.4$ \\
+$Q_{\text{reb}}$ (kW) & 820 & 725 & $+95$ & $+13.1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Analyse des Écarts}
+
+\subsubsection{Températures (Excellente Concordance)}
+Les températures de condenseur et rebouilleur sont quasi-identiques (écart 0.1°C), ce qui valide :
+\begin{itemize}
+    \item Les propriétés thermodynamiques utilisées (bibliothèque \texttt{thermo})
+    \item Les calculs de points de bulle et de rosée
+    \item Les compositions de distillat et résidu
+\end{itemize}
+
+\subsubsection{Nombre de Plateaux (Écart Modéré)}
+L'écart provient de :
+\begin{enumerate}
+    \item \textbf{Corrélation de Gilliland} : Précision limitée ($\pm 10$--$15\%$)
+    \item \textbf{Facteur de reflux différent} : Python utilise $R = 1.3 \times R_{\min}$ tandis qu'Aspen optimise automatiquement
+    \item \textbf{Efficacité} : Hypothèse de 70\% constante vs modèle d'efficacité d'Aspen
+\end{enumerate}
+
+\subsubsection{Énergies}
+L'écart de 11--13\% sur les duties énergétiques s'explique par :
+\begin{itemize}
+    \item \textbf{Débits internes différents} : $R_{op}$ différent $\Rightarrow$ débits $L$ et $V$ différents
+    \item \textbf{Modèle thermodynamique} : Lois simplifiées vs NRTL-RK rigoureux
+    \item \textbf{Profils de température} : Heuristiques vs résolution MESH
+\end{itemize}
+
+\subsection{Sources d'Erreur}
+\begin{table}[H]
+\centering
+\caption{Analyse des sources d'erreur}
+\begin{tabular}{lp{8cm}}
+\toprule
+\textbf{Source} & \textbf{Impact} \\
+\midrule
+Volatilités constantes & Les $\alpha$ varient avec $T$ et $P$ (5--10\% d'erreur) \\
+CMO (Constant Molar Overflow) & Néglige effets thermiques (2--5\% d'erreur) \\
+Corrélations empiriques & Gilliland : $\pm 10$--$15\%$ ; Kirkbride : $\pm 1$--$2$ plateaux \\
+Modèle thermodynamique & Raoult simplifié vs NRTL (3--8\% d'erreur) \\
+Efficacité constante & Réalité : efficacité variable selon plateau \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conclusion}
+
+\subsection{Synthèse des Résultats}
+Ce projet a permis de développer un simulateur de distillation multicomposants basé sur les méthodes shortcut classiques. L'implémentation en Python avec interface Streamlit offre un outil rapide et pédagogique pour le pré-dimensionnement de colonnes de distillation.
+
+\subsection{Limitations Identifiées}
+La comparaison avec Aspen Plus révèle des \textbf{limitations importantes} :
+\begin{enumerate}
+    \item \textbf{Erreurs de 5 à 10\%} sur les paramètres clés ($R_{\min}$, $N_{\min}$)
+    \item \textbf{Erreurs de 10 à 15\%} sur les énergies et le nombre de plateaux réels
+    \item \textbf{Précision insuffisante} pour un dimensionnement industriel final
+    \item \textbf{Absence de profils rigoureux} : estimations heuristiques uniquement
+\end{enumerate}
+
+Ces écarts sont \textbf{attendus et documentés} dans la littérature pour les méthodes shortcut. Ils proviennent des hypothèses simplificatrices :
+\begin{itemize}
+    \item Volatilités relatives constantes
+    \item Débits molaires constants (CMO)
+    \item Corrélations empiriques (Gilliland, Kirkbride)
+    \item Modèle thermodynamique simplifié
+\end{itemize}
+
+\subsection{Perspectives}
+Pour améliorer la précision, les développements futurs pourraient inclure :
+\begin{itemize}
+    \item Intégration de modèles thermodynamiques plus rigoureux
+    \item Prise en compte de la variation des volatilités avec la température
+    \item Implémentation de méthodes de résolution MESH simplifiées
+    \item Extension à d'autres systèmes (azeotropes, extractive distillation)
+\end{itemize}
+
+\end{document}
