@@ -44,7 +44,7 @@ def exemple_btx_complet():
             print(f"   ✓ {comp}")
         except Exception as e:
             print(f"   ✗ Erreur lors du chargement de {name}: {e}")
-            return
+            return 
     
     # Package thermodynamique
     thermo = ThermodynamicPackage(compounds)
@@ -386,4 +386,4 @@ if __name__ == "__main__":
     except Exception as e:
         print(f"\n\n✗ Erreur lors de la simulation: {e}")
         import traceback
-        traceback.print_exc()
+        traceback.print_exc() 
