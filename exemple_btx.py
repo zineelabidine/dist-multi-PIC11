@@ -44,7 +44,7 @@ def exemple_btx_complet():
             print(f"   ✓ {comp}")
         except Exception as e:
             print(f"   ✗ Erreur lors du chargement de {name}: {e}")
-            return
+            return 
     
     # Package thermodynamique
     thermo = ThermodynamicPackage(compounds)
