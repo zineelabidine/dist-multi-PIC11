@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Résumé – Distillation BTX</title>
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+
+<body class="bg-light">
+
+<div class="container py-4">
+
+    <h2 class="mb-4 text-center">Résumé Final de la Distillation</h2>
+
+    <!-- Résumé des résultats -->
+    <div class="card mb-4 shadow">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">Résultats Calculés (Méthode Shortcut)</h4>
+        </div>
+        <div class="card-body">
+
+            <p><strong>Débit Alimentaire F :</strong> {{ results.F | default(0) }} mol/s</p>
+            <p><strong>Débit distillat D :</strong> {{ results.D | default(0) }} mol/s</p>
+            <p><strong>Débit résidu B :</strong> {{ results.B | default(0) }} mol/s</p>
+
+            <p><strong>Reflux minimal Rmin :</strong> {{ results.R_min | default(0) | round(3) }}</p>
+            <p><strong>Reflux opérationnel R :</strong> {{ results.R | default(0) | round(3) }}</p>
+
+            <p><strong>Nombre de plateaux théoriques :</strong> {{ results.N_th | default(0) | round(1) }}</p>
+            <p><strong>Nombre de plateaux réels :</strong> {{ results.N_real | default(0) | round(1) }}</p>
+
+            <p><strong>Plateau d’alimentation :</strong> {{ results.feed_stage | default(0) }}</p>
+
+            <p><strong>Composition distillat x<sub>D</sub> :</strong>
+                {{ results.x_D | default([]) }}
+            </p>
+
+            <p><strong>Composition résidu x<sub>B</sub> :</strong>
+                {{ results.x_B | default([]) }}
+            </p>
+
+        </div>
+    </div>
+
+    <!-- Graphiques générés -->
+    <h3 class="mt-4">Graphiques</h3>
+
+    <div class="row">
+
+        <!-- Bilan matière -->
+        <div class="col-md-6 mb-4">
+            <div class="card shadow">
+                <div class="card-header bg-secondary text-white">
+                    Bilan Matière
+                </div>
+                <img src="{{ url_for('static', filename='btx_bilan_matiere.png') }}"
+                     class="img-fluid">
+            </div>
+        </div>
+
+        <!-- Shortcut results -->
+        <div class="col-md-6 mb-4">
+            <div class="card shadow">
+                <div class="card-header bg-secondary text-white">
+                    Résultats Shortcut (Gilliland)
+                </div>
+                <img src="{{ url_for('static', filename='btx_shortcut_results.png') }}"
+                     class="img-fluid">
+            </div>
+        </div>
+
+        <!-- Profils de composition -->
+        <div class="col-md-6 mb-4">
+            <div class="card shadow">
+                <div class="card-header bg-secondary text-white">
+                    Profils de Composition
+                </div>
+                <img src="{{ url_for('static', filename='btx_composition_profiles.png') }}"
+                     class="img-fluid">
+            </div>
+        </div>
+
+        <!-- Profil de température -->
+        <div class="col-md-6 mb-4">
+            <div class="card shadow">
+                <div class="card-header bg-secondary text-white">
+                    Profil de Température
+                </div>
+                <img src="{{ url_for('static', filename='btx_temperature_profile.png') }}"
+                     class="img-fluid">
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Graphique interactif Plotly -->
+    {% if graphs.interactive %}
+    <div class="card mt-4 shadow">
+        <div class="card-header bg-info text-white">
+            Graphique Interactif Plotly
+        </div>
+        <div class="card-body">
+            <p>Vous pouvez interagir avec ce graphique (zoom, déplacer, sélectionner des courbes).</p>
+            <iframe src="{{ url_for('static', filename='composition_profiles_interactive.html') }}"
+                    width="100%" height="600" style="border:none;"></iframe>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+
+</body>
+</html>

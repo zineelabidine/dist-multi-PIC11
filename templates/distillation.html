@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+
+    <title>Propriétés et α</title>
+</head>
+<body>
+    <h1>Résultats intermédiaires</h1>
+    <p>F = {{ data.F }} kmol/h, P = {{ data.P/1e5 }} bar</p>
+
+    <table border="1">
+        <tr>
+            <th>Composé</th>
+            <th>K</th>
+            <th>α</th>
+        </tr>
+        {% for i in range(data.compounds|length) %}
+            <tr>
+                <td>{{ data.compounds[i] }}</td>
+                <td>{{ data.alpha[i] | round(4) }}</td>
+            </tr>
+        {% endfor %}
+    </table>
+
+    <h2>Propriétés des composés choisis</h2>
+    <table border="1" cellpadding="5">
+        <tr>
+            <th>Composé</th>
+            <th>Température d'ébullition (K)</th>
+            
+        </tr>
+        {% for p in data.compound_info %}
+        <tr>
+            <td>{{ p.name }}</td>
+            <td>{{ p.Tb if p.Tb is not none else "N/A" }}</td>
+    
+        </tr>
+        {% endfor %}
+    </table>
+
+    <form method="POST" action="/resume">
+        {% for i in range(data.compounds|length) %}
+            <input type="hidden" name="compounds" value="{{ data.compounds[i] }}">
+            <input type="hidden" name="z_F" value="{{ data.z_F[i] }}">
+        {% endfor %}
+        <input type="hidden" name="F" value="{{ data.F }}">
+        <input type="hidden" name="P" value="{{ data.P }}">
+
+        <h3>Paramètres supplémentaires :</h3>
+        Récupération LK distillat: <input type="number" step="any" name="recovery_LK_D" value="0.95"><br>
+        Récupération HK résidu: <input type="number" step="any" name="recovery_HK_B" value="0.95"><br>
+        Facteur Reflux: <input type="number" step="any" name="R_factor" value="1.3"><br>
+        Qualité alimentation q: <input type="number" step="any" name="q" value="1.0"><br>
+        Efficacité des plateaux: <input type="number" step="any" name="efficiency" value="0.7"><br>
+
+        <button type="submit">Calculer dimensionnement complet</button>
+    </form>
+</body>
+</html>

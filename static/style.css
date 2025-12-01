@@ -1,0 +1,178 @@
+/* ============================= */
+/*        Général / Body         */
+/* ============================= */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f4f6f9;
+    color: #333;
+    margin: 0;
+    padding: 0;
+    line-height: 1.6;
+}
+
+h1, h2, h3, h4 {
+    color: #1e3a8a; /* bleu foncé */
+    margin-bottom: 0.5rem;
+}
+
+h1 {
+    font-size: 2.2rem;
+    text-align: center;
+    margin-top: 1.5rem;
+}
+
+h2, h3 {
+    margin-top: 1.2rem;
+}
+
+/* ============================= */
+/*          Conteneur            */
+/* ============================= */
+.container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 1rem 2rem;
+}
+
+/* ============================= */
+/*          Formulaires          */
+/* ============================= */
+form {
+    background-color: #ffffff;
+    padding: 1.5rem;
+    margin: 1rem 0;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+form input[type="number"],
+form input[type="text"],
+form input[type="checkbox"],
+form select,
+form button {
+    display: block;
+    width: 100%;
+    margin: 0.5rem 0 1rem 0;
+    padding: 0.6rem 0.8rem;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    font-size: 1rem;
+    box-sizing: border-box;
+}
+
+form input[type="checkbox"] {
+    width: auto;
+    display: inline-block;
+}
+
+form button {
+    background-color: #1e3a8a;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background 0.3s ease;
+}
+
+form button:hover {
+    background-color: #3b82f6;
+}
+
+/* ============================= */
+/*           Tableaux             */
+/* ============================= */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 1rem;
+    background-color: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+table th, table td {
+    padding: 0.8rem 1rem;
+    text-align: center;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+table th {
+    background-color: #1e3a8a;
+    color: #fff;
+    font-weight: 600;
+}
+
+table tr:hover {
+    background-color: #f1f5f9;
+}
+
+/* ============================= */
+/*           Cartes / Panels      */
+/* ============================= */
+.card {
+    background-color: #fff;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    margin-bottom: 1.5rem;
+}
+
+.card-header {
+    padding: 0.8rem 1rem;
+    font-weight: bold;
+    border-bottom: 1px solid #e2e8f0;
+    border-radius: 10px 10px 0 0;
+}
+
+.card-body {
+    padding: 1rem;
+}
+
+/* Couleurs */
+.bg-primary { background-color: #1e3a8a !important; color: #fff; }
+.bg-secondary { background-color: #3b82f6 !important; color: #fff; }
+.bg-info { background-color: #0ea5e9 !important; color: #fff; }
+
+/* ============================= */
+/*       Images et Graphiques     */
+/* ============================= */
+img.img-fluid {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+}
+
+/* ============================= */
+/*        Listes / UL / LI       */
+/* ============================= */
+ul {
+    padding-left: 1.5rem;
+}
+
+li {
+    margin-bottom: 0.4rem;
+}
+
+/* ============================= */
+/*          Boutons               */
+/* ============================= */
+button {
+    padding: 0.6rem 1.2rem;
+    border-radius: 5px;
+    font-size: 1rem;
+}
+
+button:hover {
+    opacity: 0.9;
+}
+
+/* ============================= */
+/*       Responsivité Mobile      */
+/* ============================= */
+@media screen and (max-width: 768px) {
+    h1 { font-size: 1.8rem; }
+    h2 { font-size: 1.5rem; }
+    h3 { font-size: 1.2rem; }
+    form input, form button { font-size: 0.9rem; }
+    .container { padding: 1rem; }
+}
