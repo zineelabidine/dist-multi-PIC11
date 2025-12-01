@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Distillation BTX - Résultats</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f2f2f2;
+        }
+        header {
+            background: #1e3c72;
+            background: linear-gradient(90deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 15px 30px;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        header p {
+            margin: 3px 0 0 0;
+            font-size: 13px;
+            opacity: 0.9;
+        }
+        .page {
+            padding: 20px 30px 40px 30px;
+        }
+        h2 {
+            margin-top: 25px;
+            color: #333;
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin: 15px 0;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 6px 8px;
+            text-align: center;
+        }
+        th {
+            background: #f0f0f0;
+            font-weight: bold;
+        }
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            background: #e6f2ff;
+            color: #1e3c72;
+        }
+        .img-panel {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+        }
+        .img-panel img {
+            width: 48%;
+            border: 2px solid #333;
+            border-radius: 6px;
+            background:white;
+        }
+        .subtitle {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+        @media (max-width: 900px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            .img-panel img {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Distillation multicomposants – Système BTX</h1>
+    <p>Benzène – Toluène – Xylène | Résultats de la simulation shortcut</p>
+</header>
+
+<div class="page">
+
+    <!-- Résumé global -->
+    <div class="card">
+        <h2>Résumé global</h2>
+        <p class="subtitle">
+            Résumé rapide des paramètres principaux de la colonne de distillation.
+        </p>
+        <div class="grid-2">
+            <div>
+                <table>
+                    <tr><th>Paramètre</th><th>Valeur</th><th>Unité</th></tr>
+                    <tr><td>D (distillat)</td><td>{{ results.D | round(3) }}</td><td>kmol/h</td></tr>
+                    <tr><td>B (résidu)</td><td>{{ results.B | round(3) }}</td><td>kmol/h</td></tr>
+                    <tr><td>N<sub>min</sub> (Fenske)</td><td>{{ results.N_min | round(3) }}</td><td>plateaux</td></tr>
+                    <tr><td>R<sub>min</sub> (Underwood)</td><td>{{ results.R_min | round(3) }}</td><td>-</td></tr>
+                    <tr><td>R opératoire</td><td>{{ results.R | round(3) }}</td><td>-</td></tr>
+                    <tr><td>N théorique</td><td>{{ results.N_theoretical | round(3) }}</td><td>plateaux</td></tr>
+                    <tr><td>Efficacité globale</td><td>{{ (results.efficiency * 100) | round(1) }} %</td><td>-</td></tr>
+                    <tr><td>N réel</td><td>{{ results.N_real }}</td><td>plateaux</td></tr>
+                </table>
+            </div>
+            <div>
+                <table>
+                    <tr><th>Localisation</th><th>Valeur</th></tr>
+                    <tr><td>Plateaux rectification</td><td>{{ results.N_R }}</td></tr>
+                    <tr><td>Plateaux épuisement</td><td>{{ results.N_S }}</td></tr>
+                    <tr><td>Plateau alimentation</td><td>{{ results.feed_stage }}</td></tr>
+                </table>
+                <br>
+                <span class="tag">Simulation shortcut (Fenske / Underwood / Gilliland / Kirkbride)</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Compositions -->
+    <div class="card">
+        <h2>Compositions du distillat et du résidu</h2>
+        <p class="subtitle">
+            Fractions molaires de chaque composé dans le distillat et le résidu.
+        </p>
+        <table>
+            <tr>
+                <th>Composé</th>
+                <th>x<sub>D</sub></th>
+                <th>x<sub>B</sub></th>
+            </tr>
+            {% for i in range(results.x_D|length) %}
+            <tr>
+                <td>{{ compound_names[i] }}</td>
+                <td>{{ results.x_D[i] | round(4) }}</td>
+                <td>{{ results.x_B[i] | round(4) }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <!-- Débits internes -->
+    <div class="card">
+        <h2>Débits internes</h2>
+        <div class="grid-4">
+            <div>
+                <b>L (rectification)</b><br>{{ results.L | round(3) }} kmol/h
+            </div>
+            <div>
+                <b>V (rectification)</b><br>{{ results.V | round(3) }} kmol/h
+            </div>
+            <div>
+                <b>L' (épuisement)</b><br>{{ results.L_prime | round(3) }} kmol/h
+            </div>
+            <div>
+                <b>R = L / D</b><br>{{ results.R | round(3) }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Figures -->
+    <div class="card">
+        <h2>Figures de la simulation</h2>
+        <p class="subtitle">Bilans matières, résultats shortcut, profils et températures.</p>
+        <div class="img-panel">
+            <img src="/static/btx_bilan_matiere.png" alt="Bilan matière">
+            <img src="/static/btx_shortcut_results.png" alt="Résultats shortcut">
+            <img src="/static/btx_composition_profiles.png" alt="Profils de composition">
+            <img src="/static/btx_temperature_profile.png" alt="Profil de température">
+        </div>
+    </div>
+
+    <!-- Analyse des composés -->
+    <div class="card">
+        <h2>Analyse des composés</h2>
+        <p class="subtitle">
+            Distribution des débits entre alimentation, distillat et résidu, avec récupération dans le distillat.
+        </p>
+        <table>
+            <tr>
+                <th>Composé</th>
+                <th>Alim (kmol/h)</th>
+                <th>Dist (kmol/h)</th>
+                <th>Résidu (kmol/h)</th>
+                <th>Récupération D (%)</th>
+            </tr>
+            {% for row in distribution %}
+            <tr>
+                <td>{{ row.name }}</td>
+                <td>{{ row.F }}</td>
+                <td>{{ row.D }}</td>
+                <td>{{ row.B }}</td>
+                <td>{{ row.Rec }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <!-- Bilans matière -->
+    <div class="card">
+        <h2>Vérification des bilans matière</h2>
+
+        <p class="subtitle">
+            Contrôle de la conservation de la matière sur l’ensemble de la colonne.
+        </p>
+
+        <p>Erreur globale : <b>{{ global_error }}</b> kmol/h</p>
+
+        <table>
+            <tr>
+                <th>Composé</th>
+                <th>Erreur (kmol/h)</th>
+            </tr>
+            {% for e in errors %}
+            <tr>
+                <td>{{ e.name }}</td>
+                <td>{{ e.error }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <!-- Énergétique -->
+    <div class="card">
+        <h2>Estimation énergétique</h2>
+        <p class="subtitle">
+            Besoins énergétiques du condenseur et du rebouilleur, et consommation de vapeur.
+        </p>
+        <table>
+            <tr><th>Paramètre</th><th>Valeur</th><th>Unité</th></tr>
+            <tr><td>Q Condenseur</td><td>{{ Q_cond|round(1) }}</td><td>kW</td></tr>
+            <tr><td>Q Rebouilleur</td><td>{{ Q_reb|round(1) }}</td><td>kW</td></tr>
+            <tr><td>Rapport Q<sub>R</sub>/Q<sub>C</sub></td><td>{{ Q_ratio|round(2) }}</td><td>-</td></tr>
+            <tr><td>Consommation vapeur</td><td>{{ steam|round(1) }}</td><td>kg/h</td></tr>
+            <tr><td>Vapeur / Produit</td><td>{{ steam_ratio|round(2) }}</td><td>kg_vapeur/kg_produit</td></tr>
+        </table>
+    </div>
+
+</div>
+
+</body>
+</html>
+
+
