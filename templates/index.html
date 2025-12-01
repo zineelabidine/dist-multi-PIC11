@@ -1,0 +1,769 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <title>BTX Distillation Dashboard</title>
+    <style>
+        :root {
+            --bg-main: #020617;
+            --bg-card: rgba(15, 23, 42, 0.82);
+            --bg-card-soft: rgba(15, 23, 42, 0.65);
+            --accent: #38bdf8;
+            --accent-soft: rgba(56, 189, 248, 0.18);
+            --accent-2: #f97316;
+            --text-main: #e5e7eb;
+            --text-soft: #9ca3af;
+            --border-subtle: rgba(148, 163, 184, 0.35);
+            --radius-card: 18px;
+            --shadow-soft: 0 18px 45px rgba(0,0,0,0.65);
+            --shadow-glow: 0 0 35px rgba(56, 189, 248, 0.3);
+            --transition-fast: 0.18s ease-out;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: radial-gradient(circle at top left, #0f172a 0, #020617 40%, #000 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Background FX */
+        body::before,
+        body::after {
+            content: "";
+            position: fixed;
+            inset: -20%;
+            pointer-events: none;
+            z-index: -2;
+            background:
+                radial-gradient(circle at 10% 0%, rgba(56,189,248,0.13) 0, transparent 55%),
+                radial-gradient(circle at 90% 10%, rgba(249,115,22,0.12) 0, transparent 55%),
+                radial-gradient(circle at 50% 100%, rgba(94,234,212,0.09) 0, transparent 60%);
+            filter: blur(2px);
+        }
+
+        .noise-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.04;
+            background-image: url("https://grainy-gradients.vercel.app/noise.svg");
+            mix-blend-mode: soft-light;
+        }
+
+        /* Layout */
+        header {
+            padding: 18px 40px 10px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 24px;
+        }
+
+        .header-main {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .title-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(15,23,42,0.75);
+            border: 1px solid rgba(148,163,184,0.45);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .title-pill span.key {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            border-radius: 999px;
+            background: radial-gradient(circle at 30% 30%, #38bdf8, #0ea5e9);
+            box-shadow: var(--shadow-glow);
+            font-size: 11px;
+            font-weight: 700;
+            color: #0b1120;
+        }
+
+        .title-pill span.txt {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--text-soft);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 26px;
+            letter-spacing: 0.03em;
+            font-weight: 650;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h1 span.highlight {
+            background: linear-gradient(90deg, #38bdf8, #22c55e, #f97316);
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .header-sub {
+            margin: 0;
+            font-size: 13px;
+            color: var(--text-soft);
+        }
+
+        .header-sub strong {
+            color: #e5e7eb;
+            font-weight: 600;
+        }
+
+        .tag-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: rgba(15,23,42,0.85);
+            border: 1px solid rgba(56,189,248,0.4);
+            color: var(--accent);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+        }
+
+        .tag-badge span.dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            background: radial-gradient(circle, #22c55e, #16a34a);
+            box-shadow: 0 0 10px rgba(34,197,94,0.9);
+        }
+
+        .page {
+            padding: 10px 40px 30px 40px;
+            display: grid;
+            grid-template-columns: minmax(0, 2.1fr) minmax(0, 1.4fr);
+            gap: 24px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-card);
+            padding: 16px 18px 18px 18px;
+            border: 1px solid rgba(148,163,184,0.35);
+            box-shadow: var(--shadow-soft);
+            backdrop-filter: blur(18px) saturate(130%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at top right, rgba(56,189,248,0.16), transparent 55%);
+            opacity: 0;
+            transition: opacity var(--transition-fast);
+            pointer-events: none;
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .card h2 {
+            margin: 0;
+            font-size: 15px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #f9fafb;
+        }
+
+        .subtitle {
+            margin: 0;
+            font-size: 12px;
+            color: var(--text-soft);
+        }
+
+        /* Stats row */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .stat-chip {
+            background: linear-gradient(135deg, rgba(15,23,42,0.95), rgba(15,23,42,0.7));
+            border-radius: 14px;
+            border: 1px solid rgba(148,163,184,0.4);
+            padding: 8px 10px;
+            font-size: 11px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .stat-label {
+            color: var(--text-soft);
+            text-transform: uppercase;
+            letter-spacing: 0.09em;
+            font-size: 10px;
+        }
+
+        .stat-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: #e5f0ff;
+        }
+
+        .stat-unit {
+            font-size: 10px;
+            color: var(--text-soft);
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border-radius: 999px;
+            padding: 3px 8px;
+            font-size: 10px;
+            background: rgba(15,23,42,0.85);
+            border: 1px solid rgba(148,163,184,0.45);
+        }
+
+        .pill span.dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            background: var(--accent);
+            box-shadow: 0 0 8px rgba(56,189,248,0.9);
+        }
+
+        /* Table styling */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11.5px;
+            margin-top: 6px;
+        }
+
+        th, td {
+            padding: 7px 6px;
+            text-align: center;
+            border-bottom: 1px solid rgba(31,41,55,0.85);
+        }
+
+        th {
+            background: radial-gradient(circle at top, rgba(15,23,42,0.6), rgba(15,23,42,0.95));
+            color: #e5f0ff;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-size: 10px;
+        }
+
+        tr:nth-child(even) td {
+            background: rgba(15,23,42,0.75);
+        }
+
+        tr:nth-child(odd) td {
+            background: rgba(15,23,42,0.6);
+        }
+
+        tr:hover td {
+            background: rgba(30,64,175,0.75);
+        }
+
+        td {
+            color: #e5e7eb;
+        }
+
+        td.label {
+            text-align: left;
+            font-weight: 500;
+        }
+
+        /* Images panel */
+        .img-panel {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .img-panel img {
+            width: 100%;
+            display: block;
+            border-radius: 12px;
+            border: 1px solid rgba(148,163,184,0.6);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+            background: #020617;
+            transition: transform 0.18s ease-out, box-shadow 0.18s ease-out, border-color 0.18s ease-out;
+        }
+
+        .img-panel img:hover {
+            transform: translateY(-3px) scale(1.01);
+            box-shadow: 0 18px 40px rgba(0,0,0,0.85);
+            border-color: rgba(56,189,248,0.75);
+        }
+
+        /* Section separators */
+        .section-title {
+            margin: 0 0 6px 0;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--text-soft);
+        }
+
+        .section-title span {
+            color: var(--accent);
+        }
+
+        /* Right column cards */
+        .right-col {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        /* Energy Highlights */
+        .energy-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .energy-card {
+            padding: 10px 11px;
+            border-radius: 14px;
+            border: 1px solid rgba(56,189,248,0.4);
+            background: radial-gradient(circle at top left, rgba(8,47,73,0.95), rgba(15,23,42,0.96));
+            box-shadow: var(--shadow-soft), var(--shadow-glow);
+            font-size: 11px;
+        }
+
+        .energy-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.11em;
+            color: var(--text-soft);
+        }
+
+        .energy-value {
+            font-size: 16px;
+            font-weight: 650;
+            margin-top: 4px;
+            color: #e5f0ff;
+        }
+
+        .energy-unit {
+            font-size: 11px;
+            color: var(--text-soft);
+        }
+
+        .badge-soft {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 6px;
+            font-size: 10px;
+            color: var(--accent);
+            background: rgba(15,23,42,0.9);
+            border-radius: 999px;
+            padding: 4px 8px;
+            border: 1px solid rgba(56,189,248,0.4);
+        }
+
+        .badge-soft span.square {
+            width: 7px;
+            height: 7px;
+            border-radius: 2px;
+            background: var(--accent-2);
+            box-shadow: 0 0 12px rgba(249,115,22,0.8);
+        }
+
+        /* Footer small note */
+        .footer-note {
+            text-align: right;
+            padding: 6px 40px 14px 40px;
+            font-size: 10px;
+            color: var(--text-soft);
+            opacity: 0.7;
+        }
+
+        /* Responsive */
+        @media (max-width: 1100px) {
+            .page {
+                grid-template-columns: minmax(0,1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                padding: 16px 18px 10px 18px;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .page {
+                padding: 10px 18px 24px 18px;
+            }
+            .stat-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .img-panel {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stat-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="noise-overlay"></div>
+
+<header>
+    <div class="header-main">
+        <div class="title-pill">
+            <span class="key">BTX</span>
+            <span class="txt">Distillation Multicomposants · Génie des Procédés</span>
+        </div>
+        <h1>
+            Tableau de bord – <span class="highlight">Colonne de distillation BTX</span>
+        </h1>
+        <p class="header-sub">
+            Système <strong>Benzène – Toluène – o-Xylène</strong> · Dimensionnement par méthodes shortcut
+            (Fenske, Underwood, Gilliland, Kirkbride) et analyse énergétique.
+        </p>
+    </div>
+
+    <div>
+        <div class="tag-badge">
+            <span class="dot"></span>
+            <span>Simulation Python & Thermodynamic Engine</span>
+        </div>
+    </div>
+</header>
+
+<div class="page">
+    <!-- LEFT COLUMN -->
+    <div class="left-col">
+        <!-- Résumé global -->
+        <div class="card">
+            <div class="card-header">
+                <h2>Résumé global de la colonne</h2>
+                <span class="pill"><span class="dot"></span> Design shortcut validé</span>
+            </div>
+            <p class="subtitle">
+                Paramètres principaux de dimensionnement : débits, nombre de plateaux, reflux et répartition des sections.
+            </p>
+
+            <div class="stat-grid">
+                <div class="stat-chip">
+                    <div class="stat-label">Distillat D</div>
+                    <div class="stat-value">{{ results.D | round(3) }} <span class="stat-unit">kmol/h</span></div>
+                </div>
+                <div class="stat-chip">
+                    <div class="stat-label">Résidu B</div>
+                    <div class="stat-value">{{ results.B | round(3) }} <span class="stat-unit">kmol/h</span></div>
+                </div>
+                <div class="stat-chip">
+                    <div class="stat-label">R opératoire</div>
+                    <div class="stat-value">{{ results.R | round(3) }}</div>
+                </div>
+                <div class="stat-chip">
+                    <div class="stat-label">N réel</div>
+                    <div class="stat-value">{{ results.N_real }} <span class="stat-unit">plateaux</span></div>
+                </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns: minmax(0,1.4fr) minmax(0,1fr);gap:12px;margin-top:14px;">
+                <div>
+                    <div class="section-title"><span>01</span> · Paramètres globaux</div>
+                    <table>
+                        <tr>
+                            <th>Paramètre</th>
+                            <th>Valeur</th>
+                            <th>Unité</th>
+                        </tr>
+                        <tr>
+                            <td class="label">N<sub>min</sub> (Fenske)</td>
+                            <td>{{ results.N_min | round(3) }}</td>
+                            <td>plateaux</td>
+                        </tr>
+                        <tr>
+                            <td class="label">R<sub>min</sub> (Underwood)</td>
+                            <td>{{ results.R_min | round(3) }}</td>
+                            <td>-</td>
+                        </tr>
+                        <tr>
+                            <td class="label">N théorique</td>
+                            <td>{{ results.N_theoretical | round(3) }}</td>
+                            <td>plateaux</td>
+                        </tr>
+                        <tr>
+                            <td class="label">Efficacité globale</td>
+                            <td>{{ (results.efficiency * 100) | round(1) }}%</td>
+                            <td>-</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div>
+                    <div class="section-title"><span>02</span> · Découpage de la colonne</div>
+                    <table>
+                        <tr>
+                            <th>Élément</th>
+                            <th>Valeur</th>
+                        </tr>
+                        <tr>
+                            <td class="label">Plateaux rectification</td>
+                            <td>{{ results.N_R }}</td>
+                        </tr>
+                        <tr>
+                            <td class="label">Plateaux épuisement</td>
+                            <td>{{ results.N_S }}</td>
+                        </tr>
+                        <tr>
+                            <td class="label">Plateau alimentation</td>
+                            <td>{{ results.feed_stage }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Compositions -->
+        <div class="card">
+            <div class="card-header">
+                <h2>Profils de composition – Distillat & Résidu</h2>
+                <span class="pill"><span class="dot"></span> Fraction molaire BTX</span>
+            </div>
+            <p class="subtitle">
+                Compositions molaires de chaque composé dans le distillat (tête) et le résidu (fond) de la colonne.
+            </p>
+            <table>
+                <tr>
+                    <th>Composé</th>
+                    <th>x<sub>D</sub> (distillat)</th>
+                    <th>x<sub>B</sub> (résidu)</th>
+                </tr>
+                {% for i in range(results.x_D|length) %}
+                <tr>
+                    <td class="label">{{ compound_names[i] }}</td>
+                    <td>{{ results.x_D[i] | round(4) }}</td>
+                    <td>{{ results.x_B[i] | round(4) }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+
+        <!-- Débits internes -->
+        <div class="card">
+            <div class="card-header">
+                <h2>Débits internes – section rectification & épuisement</h2>
+                <span class="pill"><span class="dot"></span> Circulation interne des flux</span>
+            </div>
+            <p class="subtitle">
+                Estimation des débits liquide et vapeur circulant dans chaque section de la colonne.
+            </p>
+            <div class="stat-grid">
+                <div class="stat-chip">
+                    <div class="stat-label">L (rectification)</div>
+                    <div class="stat-value">{{ results.L | round(3) }} <span class="stat-unit">kmol/h</span></div>
+                </div>
+                <div class="stat-chip">
+                    <div class="stat-label">V (rectification)</div>
+                    <div class="stat-value">{{ results.V | round(3) }} <span class="stat-unit">kmol/h</span></div>
+                </div>
+                <div class="stat-chip">
+                    <div class="stat-label">L' (épuisement)</div>
+                    <div class="stat-value">{{ results.L_prime | round(3) }} <span class="stat-unit">kmol/h</span></div>
+                </div>
+                <div class="stat-chip">
+                    <div class="stat-label">R = L / D</div>
+                    <div class="stat-value">{{ results.R | round(3) }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Figures -->
+        <div class="card">
+            <div class="card-header">
+                <h2>Visualisations de la colonne</h2>
+                <span class="pill"><span class="dot"></span> Bilans · Profils · Température</span>
+            </div>
+            <p class="subtitle">
+                Graphiques générés par le module de visualisation : bilans matières, résultats shortcut,
+                profils de composition et profil de température sur les plateaux.
+            </p>
+            <div class="img-panel">
+                <img src="/static/btx_bilan_matiere.png" alt="Bilan matière BTX">
+                <img src="/static/btx_shortcut_results.png" alt="Résultats shortcut BTX">
+                <img src="/static/btx_composition_profiles.png" alt="Profils de composition">
+                <img src="/static/btx_temperature_profile.png" alt="Profil de température">
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="right-col">
+        <!-- Analyse des composés -->
+        <div class="card">
+            <div class="card-header">
+                <h2>Analyse des flux par composé</h2>
+                <span class="pill"><span class="dot"></span> Distribution F / D / B</span>
+            </div>
+            <p class="subtitle">
+                Répartition des débits entre alimentation, distillat et résidu, avec taux de récupération dans le distillat.
+            </p>
+            <table>
+                <tr>
+                    <th>Composé</th>
+                    <th>Alim (kmol/h)</th>
+                    <th>Dist (kmol/h)</th>
+                    <th>Résidu (kmol/h)</th>
+                    <th>Récup. D (%)</th>
+                </tr>
+                {% for row in distribution %}
+                <tr>
+                    <td class="label">{{ row.name }}</td>
+                    <td>{{ row.F }}</td>
+                    <td>{{ row.D }}</td>
+                    <td>{{ row.B }}</td>
+                    <td>{{ row.Rec }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+
+        <!-- Bilans matière -->
+        <div class="card">
+            <div class="card-header">
+                <h2>Vérification des bilans matière</h2>
+                <span class="pill"><span class="dot"></span> Conservation globale</span>
+            </div>
+            <p class="subtitle">
+                Contrôle de cohérence des bilans matière pour l’ensemble de la colonne et pour chaque composé BTX.
+            </p>
+
+            <div class="stat-chip" style="margin-top:8px;margin-bottom:8px;">
+                <div class="stat-label">Erreur globale</div>
+                <div class="stat-value">{{ global_error }} <span class="stat-unit">kmol/h</span></div>
+            </div>
+
+            <table>
+                <tr>
+                    <th>Composé</th>
+                    <th>Erreur (kmol/h)</th>
+                </tr>
+                {% for e in errors %}
+                <tr>
+                    <td class="label">{{ e.name }}</td>
+                    <td>{{ e.error }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+
+        <!-- Estimation énergétique -->
+        <div class="card">
+            <div class="card-header">
+                <h2>Estimation énergétique</h2>
+                <span class="pill"><span class="dot"></span> Condenseur & Rebouilleur</span>
+            </div>
+            <p class="subtitle">
+                Besoins énergétiques pour la condensation en tête, le bouillage en fond, et la consommation de vapeur associée.
+            </p>
+
+            <div class="energy-grid">
+                <div class="energy-card">
+                    <div class="energy-label">Charge condenseur</div>
+                    <div class="energy-value">
+                        {{ Q_cond|round(1) }} <span class="energy-unit">kW</span>
+                    </div>
+                </div>
+                <div class="energy-card">
+                    <div class="energy-label">Charge rebouilleur</div>
+                    <div class="energy-value">
+                        {{ Q_reb|round(1) }} <span class="energy-unit">kW</span>
+                    </div>
+                </div>
+            </div>
+
+            <table style="margin-top:10px;">
+                <tr>
+                    <th>Paramètre</th>
+                    <th>Valeur</th>
+                    <th>Unité</th>
+                </tr>
+                <tr>
+                    <td class="label">Rapport Q<sub>R</sub> / Q<sub>C</sub></td>
+                    <td>{{ Q_ratio|round(2) }}</td>
+                    <td>-</td>
+                </tr>
+                <tr>
+                    <td class="label">Consommation vapeur</td>
+                    <td>{{ steam|round(1) }}</td>
+                    <td>kg/h</td>
+                </tr>
+                <tr>
+                    <td class="label">Vapeur / produit</td>
+                    <td>{{ steam_ratio|round(2) }}</td>
+                    <td>kg<sub>vapeur</sub> / kg<sub>produit</sub></td>
+                </tr>
+            </table>
+
+            <div class="badge-soft">
+                <span class="square"></span>
+                <span>Hypothèse : vapeur à 3 bar (~2100 kJ·kg⁻¹)</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="footer-note">
+    Simulation pédagogique de distillation multicomposants BTX · Python · Flask · Modélisation & Simulation des Procédés.
+</div>
+
+</body>
+</html>
+
+
