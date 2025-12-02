@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Identification LK/HK - Distillation BTX</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        
+        .btn-back {
+            background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+            color: white;
+        }
+        
+        .btn-next {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .identification-section {
+            margin-bottom: 40px;
+        }
+        
+        .section-title {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+            font-size: 1.5rem;
+        }
+        
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .card h3 {
+            color: #2980b9;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .key-component {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+        
+        .lk-card {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            border: 2px solid #28a745;
+        }
+        
+        .hk-card {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            border: 2px solid #dc3545;
+        }
+        
+        .parameter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        .alert {
+            background: #e8f4f8;
+            border: 2px solid #3498db;
+            color: #2c3e50;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .alert h4 {
+            color: #2980b9;
+            margin-bottom: 10px;
+        }
+        
+        .info-box {
+            background: #f8f9fa;
+            border-left: 4px solid #6c757d;
+            padding: 15px;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Identification des Composés Clés</h1>
+            <p>Définition des paramètres de distillation</p>
+        </div>
+        
+        <div class="content">
+            <div class="nav-buttons">
+                <a href="/properties" class="btn btn-back">← Retour aux propriétés</a>
+                <span style="font-weight: bold; color: #2c3e50;">
+                    Étape 3/4 : Paramètres de distillation
+                </span>
+            </div>
+            
+            <div class="alert">
+                <h4>📋 Problème BTX - Paramètres fixes</h4>
+                <p>Pour la séparation Benzène-Toluène-Xylène, les paramètres suivants sont prédéfinis :</p>
+                <ul>
+                    <li><strong>Alimentation :</strong> {{ F }} kmol/h</li>
+                    <li><strong>Pression :</strong> {{ P_bar }} bar</li>
+                    <li><strong>Composition :</strong> 
+                        {% for i in range(compounds|length) %}
+                        {{ compounds[i] }} = {{ "%.3f"|format(z_F[i]) }}{% if not loop.last %}, {% endif %}
+                        {% endfor %}
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="identification-section">
+                <h2 class="section-title">Identification des Composés Clés</h2>
+                
+                <div class="cards-grid">
+                    <div class="card">
+                        <h3>Composé Léger Clé (LK)</h3>
+                        <div class="key-component lk-card">
+                            <span>🔵 {{ LK|title }}</span>
+                            <span style="color: #28a745;">✓ Le plus volatil</span>
+                        </div>
+                        <div class="info-box">
+                            <strong>Rôle :</strong> Le composé que l'on veut récupérer dans le distillat.<br>
+                            <strong>Objectif :</strong> {{ LK }} ≥ 95% dans le distillat.
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3>Composé Lourd Clé (HK)</h3>
+                        <div class="key-component hk-card">
+                            <span>🔴 {{ HK|title }}</span>
+                            <span style="color: #dc3545;">✓ Le moins volatil</span>
+                        </div>
+                        <div class="info-box">
+                            <strong>Rôle :</strong> Le composé que l'on veut éliminer dans le résidu.<br>
+                            <strong>Objectif :</strong> {{ HK }} ≤ 5% dans le distillat.
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="identification-section">
+                <h2 class="section-title">Paramètres de Distillation</h2>
+                
+                <form action="/resume" method="POST" id="distillationForm">
+                    <!-- Données cachées -->
+                    {% for compound in compounds %}
+                    <input type="hidden" name="compounds" value="{{ compound }}">
+                    {% endfor %}
+                    <input type="hidden" name="F" value="{{ F }}">
+                    <input type="hidden" name="P_bar" value="{{ P_bar }}">
+                    <input type="hidden" name="z_F" value="{{ z_F }}">
+                    <input type="hidden" name="LK" value="{{ LK }}">
+                    <input type="hidden" name="HK" value="{{ HK }}">
+                    
+                    <div class="parameter-grid">
+                        <div class="input-group">
+                            <label for="recovery_LK_D">Récupération {{ LK }} dans distillat (%) :</label>
+                            <input type="number" id="recovery_LK_D" name="recovery_LK_D" 
+                                   value="95" min="0" max="100" step="0.1" required>
+                            <small>Objectif : 95% du benzène dans le distillat</small>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="recovery_HK_B">Récupération {{ HK }} dans résidu (%) :</label>
+                            <input type="number" id="recovery_HK_B" name="recovery_HK_B" 
+                                   value="95" min="0" max="100" step="0.1" required>
+                            <small>Objectif : 95% du xylène dans le résidu</small>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="R_factor">Facteur de reflux (R/Rmin) :</label>
+                            <input type="number" id="R_factor" name="R_factor" 
+                                   value="1.3" min="1.1" max="2.0" step="0.05" required>
+                            <small>Typiquement entre 1.2 et 1.5 × Rmin</small>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="q">Paramètre q (état alimentation) :</label>
+                            <input type="number" id="q" name="q" 
+                                   value="1.0" min="0" max="2" step="0.1" required>
+                            <small>1 = liquide saturé, 0 = vapeur saturée</small>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="efficiency">Efficacité des plateaux (%) :</label>
+                            <input type="number" id="efficiency" name="efficiency" 
+                                   value="70" min="10" max="100" step="1" required>
+                            <small>Typiquement 60-80% pour les distillations</small>
+                        </div>
+                    </div>
+                    
+                    <div class="info-box">
+                        <strong>Note :</strong> Ces paramètres sont utilisés pour le calcul du nombre d'étages théoriques, 
+                        du reflux minimum et de la conception de la colonne via la méthode McCabe-Thiele.
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 40px;">
+                        <button type="submit" class="btn btn-next">
+                            🚀 Lancer les Calculs Complets
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Validation du formulaire
+            document.getElementById('distillationForm').addEventListener('submit', function(e) {
+                const recoveryLK = parseFloat(document.getElementById('recovery_LK_D').value);
+                const recoveryHK = parseFloat(document.getElementById('recovery_HK_B').value);
+                
+                if (recoveryLK < 0 || recoveryLK > 100) {
+                    alert('La récupération LK doit être entre 0 et 100%');
+                    e.preventDefault();
+                    return false;
+                }
+                
+                if (recoveryHK < 0 || recoveryHK > 100) {
+                    alert('La récupération HK doit être entre 0 et 100%');
+                    e.preventDefault();
+                    return false;
+                }
+                
+                return true;
+            });
+        });
+    </script>
+</body>
+</html>
