@@ -37,6 +37,7 @@ CoolProp>=6.4.1
 
 # Graphiques interactifs style D3.js
 plotly>=5.14.0
+streamlit>=1.25.0
 
 # Export images statiques depuis Plotly
 kaleido>=0.2.1
