@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Distillation BTX - Accueil</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .problem-card {
+            background: #f8f9fa;
+            border-left: 5px solid #3498db;
+            padding: 25px;
+            margin-bottom: 30px;
+            border-radius: 0 10px 10px 0;
+        }
+        
+        .problem-card h3 {
+            color: #2980b9;
+            margin-bottom: 15px;
+        }
+        
+        .problem-card ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .problem-card li {
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .problem-card li:last-child {
+            border-bottom: none;
+        }
+        
+        .highlight {
+            background-color: #fffacd;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+        
+        .form-section {
+            background: white;
+            padding: 30px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .form-section h2 {
+            color: #2c3e50;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+        }
+        
+        .compounds-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .compound-checkbox {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .compound-checkbox:hover {
+            border-color: #3498db;
+            background-color: #f0f8ff;
+        }
+        
+        .compound-checkbox input {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        .btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-top: 20px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            margin-left: 15px;
+        }
+        
+        .error-message {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            display: none;
+        }
+        
+        .success-message {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .warning {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Simulation de Distillation BTX</h1>
+            <p>Séparation d'un mélange Benzène-Toluène-Xylène</p>
+        </div>
+        
+        <div class="content">
+            <div class="problem-card">
+                <h3>Problème à résoudre :</h3>
+                <ul>
+                    <li><strong>Alimentation :</strong> <span class="highlight">100 kmol/h</span></li>
+                    <li><strong>Composition :</strong> <span class="highlight">33.3% benzène</span>, <span class="highlight">33.3% toluène</span>, <span class="highlight">33.4% xylène</span></li>
+                    <li><strong>Pression :</strong> <span class="highlight">1.013 bar</span></li>
+                    <li><strong>Objectif distillat :</strong> <span class="highlight">95% benzène</span></li>
+                    <li><strong>Objectif résidu :</strong> <span class="highlight">95% toluène+xylène</span></li>
+                </ul>
+            </div>
+            
+            {% if error %}
+            <div class="error-message" style="display: block;">
+                {{ error }}
+            </div>
+            {% endif %}
+            
+            <div class="form-section">
+                <h2>1. Sélection des Composés</h2>
+                
+                <form action="/properties" method="POST">
+                    <div class="compounds-grid">
+                        <label class="compound-checkbox">
+                            <input type="checkbox" name="compounds" value="benzene" checked>
+                            Benzène (C6H6)
+                        </label>
+                        <label class="compound-checkbox">
+                            <input type="checkbox" name="compounds" value="toluene" checked>
+                            Toluène (C7H8)
+                        </label>
+                        <label class="compound-checkbox">
+                            <input type="checkbox" name="compounds" value="xylene" checked>
+                            Xylène (C8H10)
+                        </label>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="F">Débit d'alimentation F (kmol/h) :</label>
+                        <input type="number" id="F" name="F" value="100" step="0.1" min="1" required>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="P">Pression P (bar) :</label>
+                        <input type="number" id="P" name="P" value="1.013" step="0.001" min="0.1" required>
+                    </div>
+                    
+                    <div class="warning">
+                        <strong>Note :</strong> Les compositions seront calculées automatiquement selon le problème BTX (33.3% chaque).
+                    </div>
+                    
+                    <button type="submit" class="btn">
+                        ➤ Calculer les Propriétés
+                    </button>
+                </form>
+            </div>
+            
+            <div style="text-align: center; margin-top: 40px; color: #666;">
+                <p>Application de simulation de distillation - Méthode McCabe-Thiele</p>
+                <p>Version 1.0 | Calculs thermodynamiques avec équation d'Antoine</p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Script pour pré-sélectionner BTX
+        document.addEventListener('DOMContentLoaded', function() {
+            // Vérifier que les cases BTX sont cochées
+            const compounds = ['benzene', 'toluene', 'xylene'];
+            compounds.forEach(compound => {
+                const checkbox = document.querySelector(`input[value="${compound}"]`);
+                if (checkbox) checkbox.checked = true;
+            });
+        });
+    </script>
+</body>
+</html>

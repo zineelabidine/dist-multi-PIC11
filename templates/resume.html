@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Résultats - Distillation BTX</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .success-banner {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        
+        .btn-home {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+        }
+        
+        .btn-download {
+            background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(600px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .graph-container {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .graph-container img {
+            width: 100%;
+            height: auto;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        
+        .graph-title {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+            font-size: 1.3rem;
+        }
+        
+        .results-summary {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border-left: 5px solid #3498db;
+        }
+        
+        .results-summary h3 {
+            color: #2980b9;
+            margin-bottom: 20px;
+        }
+        
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .summary-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+        
+        .summary-item .label {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .summary-item .value {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #27ae60;
+        }
+        
+        .summary-item .unit {
+            font-size: 0.9rem;
+            color: #666;
+            margin-left: 5px;
+        }
+        
+        .interactive-container {
+            margin-top: 40px;
+            padding: 20px;
+            background: #e8f4f8;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .interactive-container iframe {
+            width: 100%;
+            height: 500px;
+            border: none;
+            border-radius: 5px;
+        }
+        
+        .composition-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .composition-table th {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .composition-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+            text-align: center;
+        }
+        
+        .download-section {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid #eee;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Résultats de la Simulation</h1>
+            <p>Dimensionnement de la colonne de distillation BTX</p>
+        </div>
+        
+        <div class="success-banner">
+            ✓ Simulation Terminée avec Succès
+        </div>
+        
+        <div class="content">
+            <div class="nav-buttons">
+                <a href="/" class="btn btn-home">🏠 Nouvelle Simulation</a>
+                <div style="font-weight: bold; color: #2c3e50; font-size: 1.1rem;">
+                    Résultats Complets - {{ compounds|length }} composés
+                </div>
+            </div>
+            
+            <!-- Tableau de bord résumé -->
+            <div class="results-summary">
+                <h3>Résultats du Dimensionnement</h3>
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <div class="label">Plateaux Réels</div>
+                        <div class="value">{{ results.N_real|int }}</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="label">Reflux (R)</div>
+                        <div class="value">{{ "%.2f"|format(results.R_actual) }}</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="label">Plateau Alimentation</div>
+                        <div class="value">{{ results.feed_stage|int }}</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="label">Distillat</div>
+                        <div class="value">{{ "%.1f"|format(results.D) }}<span class="unit">kmol/h</span></div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="label">Résidu</div>
+                        <div class="value">{{ "%.1f"|format(results.B) }}<span class="unit">kmol/h</span></div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="label">Efficacité</div>
+                        <div class="value">{{ "%.1f"|format(results.get('efficiency', 0.7)*100) }}<span class="unit">%</span></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tableau des compositions -->
+            <div style="margin-bottom: 40px;">
+                <h3 style="color: #2c3e50; margin-bottom: 20px;">Compositions Finales</h3>
+                <table class="composition-table">
+                    <thead>
+                        <tr>
+                            <th>Composé</th>
+                            <th>Alimentation (z)</th>
+                            <th>Distillat (xD)</th>
+                            <th>Résidu (xB)</th>
+                            <th>Récupération</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for i in range(compounds|length) %}
+                        <tr>
+                            <td><strong>{{ compounds[i]|title }}</strong></td>
+                            <td>{{ "%.4f"|format(z_F[i]) }}</td>
+                            <td>{{ "%.4f"|format(results.x_D[i]) }}</td>
+                            <td>{{ "%.4f"|format(results.x_B[i]) }}</td>
+                            <td>
+                                {% if compounds[i]|lower == LK|lower %}
+                                    {{ "%.1f"|format(results.recovery_LK_D * 100) }}% (distillat)
+                                {% elif compounds[i]|lower == HK|lower %}
+                                    {{ "%.1f"|format(results.recovery_HK_B * 100) }}% (résidu)
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Graphiques -->
+            <h2 style="color: #2c3e50; margin-bottom: 30px; text-align: center;">Visualisations Graphiques</h2>
+            
+            <div class="results-grid">
+                <!-- Bilan matière -->
+                <div class="graph-container">
+                    <div class="graph-title">1. Bilan Matière</div>
+                    <img src="{{ graphs.bilan_matiere }}" alt="Bilan matière">
+                </div>
+                
+                <!-- Résultats shortcut -->
+                <div class="graph-container">
+                    <div class="graph-title">2. Résultats Shortcut (Gilliland)</div>
+                    <img src="{{ graphs.shortcut_results }}" alt="Résultats shortcut">
+                </div>
+                
+                <!-- Profils de composition -->
+                <div class="graph-container">
+                    <div class="graph-title">3. Profils de Composition</div>
+                    <img src="{{ graphs.composition_profiles }}" alt="Profils de composition">
+                </div>
+                
+                <!-- Profil de température -->
+                <div class="graph-container">
+                    <div class="graph-title">4. Profil de Température</div>
+                    <img src="{{ graphs.temperature_profile }}" alt="Profil de température">
+                </div>
+                
+                <!-- Tableau de bord résumé -->
+                {% if graphs.summary_dashboard %}
+                <div class="graph-container">
+                    <div class="graph-title">5. Tableau de Bord Résumé</div>
+                    <img src="{{ graphs.summary_dashboard }}" alt="Tableau de bord">
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Graphique interactif -->
+            {% if graphs.interactive %}
+            <div class="interactive-container">
+                <h3 style="color: #2c3e50; margin-bottom: 20px;">Graphique Interactif</h3>
+                <iframe src="{{ graphs.interactive }}"></iframe>
+                <p style="margin-top: 15px; color: #666;">
+                    Utilisez la souris pour zoomer et survoler les courbes pour voir les valeurs
+                </p>
+            </div>
+            {% endif %}
+            
+            <!-- Section téléchargement -->
+            <div class="download-section">
+                <h3 style="color: #2c3e50; margin-bottom: 20px;">Export des Résultats</h3>
+                <button class="btn btn-download" onclick="exportResults()">
+                    📥 Télécharger le Rapport Complet
+                </button>
+                <p style="margin-top: 15px; color: #666;">
+                    Le rapport inclut tous les graphiques, tableaux et paramètres de calcul
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function exportResults() {
+            alert("Fonctionnalité d'export à implémenter. Les graphiques sont sauvegardés dans le dossier static/");
+            
+            // En pratique, on pourrait générer un PDF avec toutes les images
+            const graphs = [
+                "{{ graphs.bilan_matiere }}",
+                "{{ graphs.shortcut_results }}",
+                "{{ graphs.composition_profiles }}",
+                "{{ graphs.temperature_profile }}"
+            ];
+            
+            // Télécharger chaque image
+            graphs.forEach((graph, index) => {
+                if (graph) {
+                    const link = document.createElement('a');
+                    link.href = graph;
+                    link.download = `graphique_${index + 1}.png`;
+                    link.click();
+                }
+            });
+        }
+        
+        // Imprimer la page
+        function printPage() {
+            window.print();
+        }
+    </script>
+</body>
+</html>
